@@ -1,6 +1,6 @@
 using System;
 
-namespace dotless.Test
+namespace dotless.TestFixtures
 {
     using System.Collections.Specialized;
     using System.Web;

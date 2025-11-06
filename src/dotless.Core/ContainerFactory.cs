@@ -10,7 +10,7 @@
     using System.Collections.Generic;
     using Importers;
     using Microsoft.Extensions.DependencyInjection;
-    using System.Web.Services.Description;
+
 
     public class ContainerFactory
     {
@@ -23,7 +23,7 @@
             return builder.BuildServiceProvider();
         }
 
-        public ServiceCollection GetServices(DotlessConfiguration configuration)
+        public IServiceCollection GetServices(DotlessConfiguration configuration)
         {
             var services = new ServiceCollection();
             RegisterServices(services, configuration);

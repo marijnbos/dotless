@@ -1,10 +1,8 @@
 using System;
-using dotless.Core.Parser;
 using dotless.Core.Parser.Infrastructure;
 
 namespace dotless.Core.Test.Specs.Compression
 {
-    using NUnit.Framework;
 
     public class ColorsFixture : CompressedSpecFixtureBase
     {

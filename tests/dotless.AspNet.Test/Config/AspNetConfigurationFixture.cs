@@ -1,11 +1,11 @@
-﻿using NUnit.Framework;
-using dotless.Core;
+﻿using dotless.Core;
 using dotless.Core.Abstractions;
 using dotless.Core.Cache;
 using dotless.Core.Response;
 using dotless.Core.configuration;
 using dotless.Core.Parameters;
 using Microsoft.Extensions.DependencyInjection;
+using NUnit.Framework;
 
 namespace dotless.Test.Config
 {
