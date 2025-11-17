@@ -1,13 +1,11 @@
+using System.Collections.Generic;
+using dotless.Core.Importers;
+
 namespace dotless.Core.Test.Specs.Compression
 {
-    using System.Collections.Generic;
-    using dotless.Core.Importers;
-    using dotless.Core.Parser;
-    using NUnit.Framework;
-
     public class ImportFixture : CompressedSpecFixtureBase
     {
-        private static Parser GetParser()
+        private static Parser.Parser GetParser()
         {
             var imports = new Dictionary<string, string>();
 
@@ -36,7 +34,7 @@ namespace dotless.Core.Test.Specs.Compression
 }
 ";
 
-            return new Parser {Importer = new Importer(new DictionaryReader(imports))};
+            return new Parser.Parser { Importer = new Importer(new DictionaryReader(imports)) };
         }
 
         [Test]
@@ -54,12 +52,12 @@ namespace dotless.Core.Test.Specs.Compression
 }
 ";
 
-            var expected = "@import \"import-test-d.css\";#import{color:red}.mixin{height:10px;color:red}#import-test{height:10px;color:#ff0000;width:10px;height:30%}";
+            var expected =
+                "@import \"import-test-d.css\";#import{color:red}.mixin{height:10px;color:red}#import-test{height:10px;color:#ff0000;width:10px;height:30%}";
 
             var parser = GetParser();
 
             AssertLess(input, expected, parser);
         }
-
     }
 }

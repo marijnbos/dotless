@@ -1,8 +1,7 @@
+using System.Collections.Generic;
+
 namespace dotless.Core.Test.Specs.Functions
 {
-    using System.Collections.Generic;
-    using NUnit.Framework;
-
     public class StringFunctionsFixture : SpecFixtureBase
     {
         [Test]
@@ -31,7 +30,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestEFunctionInfo()
         {
-            var info1 = "e(string) is not supported by less.js, so this will work but not compile with other less implementations." +
+            var info1 =
+                "e(string) is not supported by less.js, so this will work but not compile with other less implementations." +
                 @" You may want to consider using ~"""" which does the same thing and is supported.";
 
             AssertExpressionLogMessage(info1, "e('abc {0}')");
@@ -40,7 +40,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestPercentageFunctionInfo()
         {
-            var info1 = "%(string, args...) is not supported by less.js, so this will work but not compile with other less implementations." +
+            var info1 =
+                "%(string, args...) is not supported by less.js, so this will work but not compile with other less implementations." +
                 @" You may want to consider using ~"""" and string interpolation which does the same thing and is supported.";
 
             AssertExpressionLogMessage(info1, "%('abc %s', 'd')");
@@ -62,7 +63,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void FormattingWithVariables()
         {
-            var variables = new Dictionary<string, string> {{"x", "'def'"}, {"y", "'ghi'"}, {"z", @"'\'jkl\''"}};
+            var variables =
+                new Dictionary<string, string> { { "x", "'def'" }, { "y", "'ghi'" }, { "z", @"'\'jkl\''" } };
 
             AssertExpression("'abc def ghi'", "%('abc %s %s', @x, @y)", variables);
             AssertExpression("'abc def ghi \\'jkl\\''", "%('abc %s %s %s', @x, @y, @z)", variables);

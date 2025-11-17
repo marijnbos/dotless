@@ -1,9 +1,8 @@
+using System;
 using dotless.Core.Parser;
 
 namespace dotless.Core.Exceptions
 {
-    using System;
-
     public class ParserException : Exception
     {
         public ParserException(string message)
@@ -17,7 +16,8 @@ namespace dotless.Core.Exceptions
         }
 
         public ParserException(string message, Exception innerException, Zone errorLocation)
-            : base(message, innerException) {
+            : base(message, innerException)
+        {
             ErrorLocation = errorLocation;
         }
 

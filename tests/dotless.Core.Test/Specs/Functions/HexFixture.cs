@@ -1,13 +1,12 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class HexFixture : SpecFixtureBase
     {
         [Test]
         public void TestHexInfo()
         {
-            var info1 = "hex(number) is not supported by less.js, so this will work but not compile with other less implementations.";
+            var info1 =
+                "hex(number) is not supported by less.js, so this will work but not compile with other less implementations.";
 
             AssertExpressionLogMessage(info1, "hex(0)");
         }

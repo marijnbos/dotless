@@ -1,49 +1,42 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Reflection;
+using dotless.Core.Importers;
 using dotless.Core.Parser.Functions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Plugins;
 
 namespace dotless.Core.Test.Plugins
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using Core.Parser.Infrastructure;
-    using Core.Parser.Tree;
-    using Core.Plugins;
-    using NUnit.Framework;
-    using System.Globalization;
-    using System.Threading;
-    using System.ComponentModel;
-    using System.Reflection;
-    using dotless.Core.Parser.Infrastructure.Nodes;
-    using dotless.Core.Parser;
-    using dotless.Core.Importers;
-
-    [DisplayName("Plugin A"), System.ComponentModel.Description("Plugs into A")]
+    [DisplayName("Plugin A")]
+    [Description("Plugs into A")]
     public class TestPlugin1 : IFunctionPlugin
     {
-        public Dictionary<string, Type> GetFunctions() {
-            return new Dictionary<string, Type>() {{"test", typeof (TestFunction)}};
+        public Dictionary<string, Type> GetFunctions()
+        {
+            return new Dictionary<string, Type> { { "test", typeof(TestFunction) } };
         }
     }
 
-    public class TestFunction : Function {
-        protected override Node Evaluate(Env env) {
+    public class TestFunction : Function
+    {
+        protected override Node Evaluate(Env env)
+        {
             return new Quoted("test", true);
         }
     }
 
-    [DisplayName("Plugin B"), System.ComponentModel.Description("Plugs into B")]
+    [DisplayName("Plugin B")]
+    [Description("Plugs into B")]
     public class TestPlugin2 : IFunctionPlugin
     {
         public TestPlugin2()
         {
         }
-
-        public string One { get; set; }
-        public int Two { get; set; }
-        public decimal Three { get; set; }
-        public bool Four { get; set; }
-        public double Five { get; set; }
 
         public TestPlugin2(string one, int two, decimal three, bool four, double five)
         {
@@ -54,9 +47,15 @@ namespace dotless.Core.Test.Plugins
             Five = five;
         }
 
+        public string One { get; set; }
+        public int Two { get; set; }
+        public decimal Three { get; set; }
+        public bool Four { get; set; }
+        public double Five { get; set; }
+
         public Dictionary<string, Type> GetFunctions()
         {
-            return new Dictionary<string,Type>();
+            return new Dictionary<string, Type>();
         }
     }
 
@@ -71,22 +70,18 @@ namespace dotless.Core.Test.Plugins
             Nodes = new Dictionary<string, int>();
         }
 
-        public Dictionary<string, int> Nodes { get; private set; }
+        public Dictionary<string, int> Nodes { get; }
 
         public override Node Execute(Node node, out bool visitDeeper)
         {
             Assert.NotNull(node, "We should not try to visit null nodes");
 
-            string nodeType = node.GetType().ToString();
+            var nodeType = node.GetType().ToString();
 
             if (Nodes.ContainsKey(nodeType))
-            {
                 Nodes[nodeType]++;
-            }
             else
-            {
                 Nodes[nodeType] = 1;
-            }
 
             visitDeeper = true;
             return node;
@@ -97,7 +92,7 @@ namespace dotless.Core.Test.Plugins
     {
         public override VisitorPluginType AppliesTo
         {
-            get { return VisitorPluginType.AfterEvaluation; }
+            get => VisitorPluginType.AfterEvaluation;
         }
     }
 
@@ -105,13 +100,13 @@ namespace dotless.Core.Test.Plugins
     {
         public override VisitorPluginType AppliesTo
         {
-            get { return VisitorPluginType.BeforeEvaluation; }
+            get => VisitorPluginType.BeforeEvaluation;
         }
     }
 
     public class PluginFixture : SpecFixtureBase
     {
-        private static Parser GetParser()
+        private static Parser.Parser GetParser()
         {
             var imports = new Dictionary<string, string>();
 
@@ -120,20 +115,20 @@ namespace dotless.Core.Test.Plugins
   color: red;
 }
 ";
-            return new Parser { Importer = new Importer(new DictionaryReader(imports)) };
+            return new Parser.Parser { Importer = new Importer(new DictionaryReader(imports)) };
         }
 
         [Test]
         public void TestLoadingAndConfigurating()
         {
-            IEnumerable<IPluginConfigurator> plugins = PluginFinder.GetConfigurators(Assembly.GetAssembly(typeof(PluginFixture)));
+            var plugins = PluginFinder.GetConfigurators(Assembly.GetAssembly(typeof(PluginFixture)));
 
             Assert.Equals(4, plugins.Count());
 
-            IPluginConfigurator plugin1 = plugins.ElementAt(0);
-            IPluginConfigurator plugin2 = plugins.ElementAt(1);
-            IPluginConfigurator plugin3 = plugins.ElementAt(2);
-            IPluginConfigurator plugin4 = plugins.ElementAt(3);
+            var plugin1 = plugins.ElementAt(0);
+            var plugin2 = plugins.ElementAt(1);
+            var plugin3 = plugins.ElementAt(2);
+            var plugin4 = plugins.ElementAt(3);
 
             Assert.IsInstanceOf<GenericPluginConfigurator<TestPlugin1>>(plugin1);
             Assert.IsInstanceOf<GenericPluginConfigurator<PassThroughAfterPlugin>>(plugin2);
@@ -192,7 +187,7 @@ namespace dotless.Core.Test.Plugins
             plugin2.SetParameterValues(parameters);
             Assert.IsInstanceOf<TestPlugin2>(plugin2.CreatePlugin());
 
-            TestPlugin2 plugin = plugin2.CreatePlugin() as TestPlugin2;
+            var plugin = plugin2.CreatePlugin() as TestPlugin2;
             Assert.Equals("string", plugin.One);
             Assert.Equals(2, plugin.Two);
             Assert.Equals(3.45m, plugin.Three);

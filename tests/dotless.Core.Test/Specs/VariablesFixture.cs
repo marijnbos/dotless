@@ -1,8 +1,7 @@
+using System.Collections.Generic;
+
 namespace dotless.Core.Test.Specs
 {
-    using System.Collections.Generic;
-    using NUnit.Framework;
-
     public class VariablesFixture : SpecFixtureBase
     {
         [Test]
@@ -65,7 +64,6 @@ namespace dotless.Core.Test.Specs
 ";
 
             AssertLess(input, expected);
-
         }
 
         [Test]
@@ -404,7 +402,7 @@ namespace dotless.Core.Test.Specs
         [Test]
         public void VariableSelector()
         {
-            string input = @"// Variables
+            var input = @"// Variables
 @mySelector: banner;
 
 // Usage
@@ -415,19 +413,19 @@ namespace dotless.Core.Test.Specs
 }
 ";
 
-            string expected = @".banner {
+            var expected = @".banner {
   font-weight: bold;
   line-height: 40px;
   margin: 0 auto;
 }
 ";
-            AssertLess(input,expected);
+            AssertLess(input, expected);
         }
 
         [Test]
         public void SimpleRecursiveVariableDefinition()
         {
-            string input = @"
+            var input = @"
 @var: 1px;
 @var: @var + 1;
 
@@ -436,7 +434,7 @@ namespace dotless.Core.Test.Specs
 }
 ";
 
-            string expectedError = @"
+            var expectedError = @"
 Recursive variable definition for @var on line 2 in file 'test.less':
   [1]: @var: 1px;
   [2]: @var: @var + 1;
@@ -449,7 +447,7 @@ Recursive variable definition for @var on line 2 in file 'test.less':
         [Test]
         public void IndirectRecursiveVariableDefinition()
         {
-            string input = @"
+            var input = @"
 @var: 1px;
 @var2: @var;
 @var: @var2 + 1;
@@ -459,7 +457,7 @@ Recursive variable definition for @var on line 2 in file 'test.less':
 }
 ";
 
-            string expectedError = @"
+            var expectedError = @"
 Recursive variable definition for @var on line 2 in file 'test.less':
   [1]: @var: 1px;
   [2]: @var2: @var;
@@ -468,9 +466,10 @@ Recursive variable definition for @var on line 2 in file 'test.less':
 
             AssertError(expectedError, input);
         }
-		
+
         [Test]
-        public void VariableDeclarationWithMissingSemicolon() {
+        public void VariableDeclarationWithMissingSemicolon()
+        {
             var input = @"
 @v1:Normal;
 @v2:
@@ -478,10 +477,11 @@ Recursive variable definition for @var on line 2 in file 'test.less':
 
             AssertError("missing semicolon in expression", "@v2:", 2, 3, input);
         }
-		
+
 
         [Test]
-        public void VariablesInAttributeSelectorValue() {
+        public void VariablesInAttributeSelectorValue()
+        {
             var input = @"
 @breakpoint-alias: ""desktop"";
 [class*=""@{breakpoint-alias}-rule""] {
@@ -499,7 +499,8 @@ Recursive variable definition for @var on line 2 in file 'test.less':
         }
 
         [Test]
-        public void VariablesAsAttributeName() {
+        public void VariablesAsAttributeName()
+        {
             var input = @"
 @key: ""desktop"";
 [@{key}=""value""] {
@@ -517,7 +518,8 @@ Recursive variable definition for @var on line 2 in file 'test.less':
         }
 
         [Test]
-        public void VariablesAsPartOfAttributeNameNotAllowed() {
+        public void VariablesAsPartOfAttributeNameNotAllowed()
+        {
             var input = @"
 @key: ""desktop"";
 [@{key}-something=""value""] {
@@ -525,13 +527,13 @@ Recursive variable definition for @var on line 2 in file 'test.less':
     zoom: 1; 
 }";
 
-           
 
             AssertError("Expected ']' but found '\"'", "[@{key}-something=\"value\"] {", 2, 17, input);
         }
 
         [Test]
-        public void SelectorIsLegalVariableValue() {
+        public void SelectorIsLegalVariableValue()
+        {
             var input = @"
 @test: .foo;
 ";
@@ -539,7 +541,8 @@ Recursive variable definition for @var on line 2 in file 'test.less':
         }
 
         [Test]
-        public void VariableInterpolationInPropertyName() {
+        public void VariableInterpolationInPropertyName()
+        {
             var input = @"
 .test {
   @var: color;

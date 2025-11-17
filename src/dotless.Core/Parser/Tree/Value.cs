@@ -1,38 +1,35 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Plugins;
-    using System;
-
     public class Value : Node
     {
-        public NodeList Values { get; set; }
-        public NodeList PreImportantComments { get; set; }
-        public string Important { get; set; }
-
         public Value(IEnumerable<Node> values, string important)
         {
             Values = new NodeList(values);
             Important = important;
         }
 
-        protected override Node CloneCore() {
+        public NodeList Values { get; set; }
+        public NodeList PreImportantComments { get; set; }
+        public string Important { get; set; }
+
+        protected override Node CloneCore()
+        {
             return new Value((NodeList)Values.Clone(), Important);
         }
 
         public override void AppendCSS(Env env)
         {
             env.Output.AppendMany(Values, env.Compress ? "," : ", ");
- 
-            if  (!string.IsNullOrEmpty(Important)) 
+
+            if (!string.IsNullOrEmpty(Important))
             {
-                if (PreImportantComments)
-                {
-                    env.Output.Append(PreImportantComments);
-                }
+                if (PreImportantComments) env.Output.Append(PreImportantComments);
 
                 env.Output
                     .Append(" ")
@@ -51,11 +48,13 @@ namespace dotless.Core.Parser.Tree
             Value value;
 
             if (Values.Count == 1 && string.IsNullOrEmpty(Important))
+            {
                 returnNode = Values[0].Evaluate(env);
+            }
             else
             {
                 returnNode = value = new Value(Values.Select(n => n.Evaluate(env)), Important);
-                value.PreImportantComments = this.PreImportantComments;
+                value.PreImportantComments = PreImportantComments;
             }
 
             return returnNode.ReducedFrom<Node>(this);

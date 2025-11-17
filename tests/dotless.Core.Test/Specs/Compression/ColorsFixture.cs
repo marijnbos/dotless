@@ -1,9 +1,5 @@
-using System;
-using dotless.Core.Parser.Infrastructure;
-
 namespace dotless.Core.Test.Specs.Compression
 {
-
     public class ColorsFixture : CompressedSpecFixtureBase
     {
         [Test]
@@ -20,7 +16,7 @@ namespace dotless.Core.Test.Specs.Compression
             AssertExpressionUnchanged("#ffaabbcc");
             AssertExpressionUnchanged("#aabbccdd");
         }
-        
+
         [Test]
         public void Overflow()
         {

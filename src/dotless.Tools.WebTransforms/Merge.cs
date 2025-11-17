@@ -1,6 +1,6 @@
-using Microsoft.Web.XmlTransform;
-using System.Linq;
+﻿using System.Linq;
 using System.Xml;
+using Microsoft.Web.XmlTransform;
 
 namespace dotless.Tools.WebTransforms
 {
@@ -17,7 +17,8 @@ namespace dotless.Tools.WebTransforms
 
         public void Apply(XmlElement targetElement, XmlElement transformElement)
         {
-            var targetChildElement = targetElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(x => x.LocalName == transformElement.LocalName);
+            var targetChildElement = targetElement.ChildNodes.OfType<XmlElement>()
+                .FirstOrDefault(x => x.LocalName == transformElement.LocalName);
             if (targetChildElement == null)
             {
                 InsertTransformElement(targetElement, transformElement);
@@ -25,7 +26,7 @@ namespace dotless.Tools.WebTransforms
             }
 
             foreach (var transformChildElement in transformElement.ChildNodes.OfType<XmlElement>())
-                Apply(targetChildElement, transformChildElement);            
+                Apply(targetChildElement, transformChildElement);
         }
 
         protected virtual void InsertTransformElement(XmlElement targetElement, XmlElement transformElement)

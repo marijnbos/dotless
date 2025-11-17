@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class HueFixture : SpecFixtureBase
     {
         [Test]
@@ -19,7 +17,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestEditHueInfo()
         {
-            var info1 = "hue(color, number) is not supported by less.js, so this will work but not compile with other less implementations.";
+            var info1 =
+                "hue(color, number) is not supported by less.js, so this will work but not compile with other less implementations.";
 
             AssertExpressionLogMessage(info1, "hue(blue, 23)");
             AssertExpressionNoLogMessage(info1, "hue(blue)");

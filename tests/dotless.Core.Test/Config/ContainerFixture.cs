@@ -1,18 +1,14 @@
+﻿using System.Linq;
 using dotless.Core.configuration;
 using dotless.Core.Importers;
 using Microsoft.Extensions.DependencyInjection;
-using NUnit.Framework;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace dotless.Core.Test.Config
 {
     public class ContainerFixture
     {
         /// <summary>
-        /// To ensure https://github.com/dotless/dotless/issues/555 is fixed
+        ///     To ensure https://github.com/dotless/dotless/issues/555 is fixed
         /// </summary>
         [Test]
         public void Components_Are_Correct_Registerd_To_Suppress_Import_Error()

@@ -1,7 +1,7 @@
+using dotless.Core.Parser;
+
 namespace dotless.Core.Stylizers
 {
-    using Parser;
-
     public class HtmlStylizer : IStylizer
     {
         public string Stylize(Zone zone)
@@ -19,17 +19,17 @@ namespace dotless.Core.Stylizers
   </div>
 </div>
 ",
-                                 fileStr,
-                                 zone.Message,
-                                 zone.LineNumber - 1,
-                                 zone.LineNumber,
-                                 zone.LineNumber + 1,
-                                 zone.Position,
-                                 zone.Extract.Before,
-                                 zone.Extract.Line.Substring(0, zone.Position),
-                                 zone.Extract.Line[zone.Position],
-                                 zone.Extract.Line.Substring(zone.Position + 1),
-                                 zone.Extract.After);
+                fileStr,
+                zone.Message,
+                zone.LineNumber - 1,
+                zone.LineNumber,
+                zone.LineNumber + 1,
+                zone.Position,
+                zone.Extract.Before,
+                zone.Extract.Line.Substring(0, zone.Position),
+                zone.Extract.Line[zone.Position],
+                zone.Extract.Line.Substring(zone.Position + 1),
+                zone.Extract.After);
         }
     }
 }

@@ -1,11 +1,11 @@
+using System.Linq;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using System.Linq;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public class MixFunction : Function
     {
         protected override Node Evaluate(Env env)
@@ -35,7 +35,7 @@ namespace dotless.Core.Parser.Functions
             var w = p * 2 - 1;
             var a = color1.Alpha - color2.Alpha;
 
-            var w1 = (((w * a == -1) ? w : (w + a) / (1 + w * a)) + 1) / 2.0;
+            var w1 = ((w * a == -1 ? w : (w + a) / (1 + w * a)) + 1) / 2.0;
             var w2 = 1 - w1;
 
             var rgb = color1.RGB.Select((x, i) => x * w1 + color2.RGB[i] * w2).ToArray();
@@ -55,9 +55,9 @@ namespace dotless.Core.Parser.Functions
             Guard.ExpectNode<Color>(Arguments[0], this, Location);
             Guard.ExpectNode<Number>(Arguments[1], this, Location);
 
-            double weight = ((Number)Arguments[1]).Value;
+            var weight = ((Number)Arguments[1]).Value;
 
-            return Mix(new Color(255, 255, 255),(Color)Arguments[0], weight);
+            return Mix(new Color(255, 255, 255), (Color)Arguments[0], weight);
         }
     }
 
@@ -69,7 +69,7 @@ namespace dotless.Core.Parser.Functions
             Guard.ExpectNode<Color>(Arguments[0], this, Location);
             Guard.ExpectNode<Number>(Arguments[1], this, Location);
 
-            double weight = ((Number)Arguments[1]).Value;
+            var weight = ((Number)Arguments[1]).Value;
 
             return Mix(new Color(0, 0, 0), (Color)Arguments[0], weight);
         }

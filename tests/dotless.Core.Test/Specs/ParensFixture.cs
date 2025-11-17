@@ -1,8 +1,7 @@
+using System.Collections.Generic;
+
 namespace dotless.Core.Test.Specs
 {
-    using System.Collections.Generic;
-    using NUnit.Framework;
-
     public class ParensFixture : SpecFixtureBase
     {
         [Test]
@@ -29,7 +28,8 @@ namespace dotless.Core.Test.Specs
             AssertExpression("12", "4 * (5 + 5) / 2 - (@var * 2)", variables);
         }
 
-        [Test, Ignore("Unsupported")]
+        [Test]
+        [Ignore("Unsupported")]
         public void UnitsOutsideParens()
         {
             AssertExpression("36px", "(6 * 6)px");

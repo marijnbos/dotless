@@ -1,21 +1,47 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+
 namespace dotless.Compiler
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Threading;
-
     public delegate CompilationDelegate CompilationFactoryDelegate(string input);
+
     public delegate IEnumerable<string> CompilationDelegate();
 
-    class Watcher : IDisposable
+    internal class Watcher : IDisposable
     {
-        private static Dictionary<string, CompilationDelegate> CompilationDelegates = new Dictionary<string, CompilationDelegate>();
-        private static Dictionary<string, CompilationFactoryDelegate> CreationDelegates = new Dictionary<string, CompilationFactoryDelegate>();
-        private static List<FileSystemWatcher> FileSystemWatchers = new List<FileSystemWatcher>();
+        private static readonly Dictionary<string, CompilationDelegate> CompilationDelegates =
+            new Dictionary<string, CompilationDelegate>();
+
+        private static readonly Dictionary<string, CompilationFactoryDelegate> CreationDelegates =
+            new Dictionary<string, CompilationFactoryDelegate>();
+
+        private static readonly List<FileSystemWatcher> FileSystemWatchers = new List<FileSystemWatcher>();
+
+        private static DateTime lastEventOccured;
+
+        private readonly object _eventLock = new object();
         public bool Watch { get; set; }
 
-        private object _eventLock = new object();
+        #region IDisposable Members
+
+        void IDisposable.Dispose()
+        {
+            foreach (var fsWatcher in FileSystemWatchers)
+            {
+                fsWatcher.EnableRaisingEvents = false;
+                fsWatcher.Changed -= null;
+                fsWatcher.Dispose();
+                Console.WriteLine("Stopped watching '{0}'", fsWatcher.Filter);
+            }
+
+            FileSystemWatchers.Clear();
+            CompilationDelegates.Clear();
+            CreationDelegates.Clear();
+        }
+
+        #endregion
 
         public void SetupDirectoryWatcher(string directoryPath, string pattern, CompilationFactoryDelegate del)
         {
@@ -30,7 +56,6 @@ namespace dotless.Compiler
         public void SetupWatchers(IEnumerable<string> files, CompilationDelegate del)
         {
             foreach (var path in files)
-            {
                 if (!CompilationDelegates.ContainsKey(path))
                 {
                     var fsWatcher = new FileSystemWatcher(Path.GetDirectoryName(path), Path.GetFileName(path));
@@ -45,18 +70,16 @@ namespace dotless.Compiler
                 {
                     lock (_eventLock)
                     {
-                        bool add = true;
+                        var add = true;
                         foreach (var d in CompilationDelegates[path].GetInvocationList())
-                        {
-                            if (d.Target.Equals(del.Target)) add = false;
-                        }
+                            if (d.Target.Equals(del.Target))
+                                add = false;
                         if (add) CompilationDelegates[path] += del;
                     }
                 }
-            }
         }
 
-        void FileCreatedHandler(object sender, FileSystemEventArgs e)
+        private void FileCreatedHandler(object sender, FileSystemEventArgs e)
         {
             var directoryPath = Path.GetDirectoryName(e.FullPath);
             if (CreationDelegates.ContainsKey(directoryPath))
@@ -68,7 +91,7 @@ namespace dotless.Compiler
             }
         }
 
-        void FileDeletedHandler(object sender, FileSystemEventArgs e)
+        private void FileDeletedHandler(object sender, FileSystemEventArgs e)
         {
             var fsWatcher = sender as FileSystemWatcher;
             fsWatcher.EnableRaisingEvents = false;
@@ -79,23 +102,21 @@ namespace dotless.Compiler
 
             var path = e.FullPath;
             if (CompilationDelegates.ContainsKey(path))
-            {
                 lock (_eventLock)
                 {
                     var del = CompilationDelegates[path];
                     CompilationDelegates.Remove(path);
-                    List<string> toberemoved = new List<string>();
+                    var toberemoved = new List<string>();
                     foreach (var key in CompilationDelegates.Keys)
-                        foreach (var d in CompilationDelegates[key].GetInvocationList())
-                            if (d.Target.Equals(del.Target))
-                                toberemoved.Add(key);
-                    foreach (var key in toberemoved) 
+                    foreach (var d in CompilationDelegates[key].GetInvocationList())
+                        if (d.Target.Equals(del.Target))
+                            toberemoved.Add(key);
+                    foreach (var key in toberemoved)
                         CompilationDelegates[key] -= del;
                 }
-            }
         }
 
-        void FileChangedHandler(object sender, FileSystemEventArgs e)
+        private void FileChangedHandler(object sender, FileSystemEventArgs e)
         {
             if (IsDuplicateEvent()) return;
             var compilationDelegate = CompilationDelegates[e.FullPath];
@@ -103,7 +124,6 @@ namespace dotless.Compiler
             Console.WriteLine("[Change in {0}]", e.Name);
             Console.WriteLine("[Recompile]");
             while (!completed)
-            {
                 try
                 {
                     var files = compilationDelegate();
@@ -115,40 +135,16 @@ namespace dotless.Compiler
                     Console.WriteLine("[Waiting(File locked)]");
                     Thread.Sleep(300);
                 }
-            }
         }
-
-        private static DateTime lastEventOccured;
 
         private bool IsDuplicateEvent()
         {
-            DateTime fileTimeUtc = DateTime.Now;
+            var fileTimeUtc = DateTime.Now;
             var timeSpan = fileTimeUtc.Subtract(lastEventOccured);
 
-            if (timeSpan.TotalMilliseconds < 500)
-            {
-                return true;
-            }
+            if (timeSpan.TotalMilliseconds < 500) return true;
             lastEventOccured = fileTimeUtc;
             return false;
         }
-
-        #region IDisposable Members
-
-        void IDisposable.Dispose()
-        {
-            foreach (var fsWatcher in FileSystemWatchers)
-            {
-                fsWatcher.EnableRaisingEvents = false;
-                fsWatcher.Changed -= null;
-                fsWatcher.Dispose();
-                Console.WriteLine("Stopped watching '{0}'", fsWatcher.Filter);
-            }
-            FileSystemWatchers.Clear();
-            CompilationDelegates.Clear();
-            CreationDelegates.Clear();
-        }
-
-        #endregion
     }
 }

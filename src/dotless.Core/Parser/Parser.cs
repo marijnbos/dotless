@@ -1,13 +1,14 @@
 // ReSharper disable InconsistentNaming
 
+using dotless.Core.configuration;
+using dotless.Core.Exceptions;
+using dotless.Core.Importers;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Stylizers;
+
 namespace dotless.Core.Parser
 {
-    using Exceptions;
-    using Importers;
-    using Infrastructure;
-    using Stylizers;
-    using Tree;
-
     //
     // less.js - parser
     //
@@ -45,45 +46,12 @@ namespace dotless.Core.Parser
     //
     public class Parser
     {
-        public Tokenizer Tokenizer { get; set; }
-        public IStylizer Stylizer { get; set; }
-        public string FileName { get; set; }
-        public bool Debug { get; set; }
-
-        public string CurrentDirectory
-        {
-            get { return Importer.CurrentDirectory; }
-            set { Importer.CurrentDirectory = value; }
-        }
-
-        private INodeProvider _nodeProvider;
-        public INodeProvider NodeProvider
-        {
-            get { return _nodeProvider ?? (_nodeProvider = new DefaultNodeProvider()); }
-            set { _nodeProvider = value; }
-        }
-
-        private IImporter _importer;
-        public IImporter Importer
-        {
-            get { return _importer; }
-            set
-            {
-                _importer = value;
-                _importer.Parser = () => new Parser(Tokenizer.Optimization, Stylizer, _importer)
-                {
-                    NodeProvider = NodeProvider,
-                    Debug = Debug,
-                    CurrentDirectory = CurrentDirectory,
-                    StrictMath = StrictMath
-                };
-            }
-        }
-
-        public bool StrictMath { get; set; }
-
         private const int defaultOptimization = 1;
         private const bool defaultDebug = false;
+
+        private IImporter _importer;
+
+        private INodeProvider _nodeProvider;
 
         public Parser()
             : this(defaultOptimization, defaultDebug)
@@ -128,11 +96,45 @@ namespace dotless.Core.Parser
             Tokenizer = new Tokenizer(optimization);
         }
 
-        public Parser(dotless.Core.configuration.DotlessConfiguration config, IStylizer stylizer, IImporter importer)
+        public Parser(DotlessConfiguration config, IStylizer stylizer, IImporter importer)
             : this(config.Optimization, stylizer, importer, config.Debug)
         {
-
         }
+
+        public Tokenizer Tokenizer { get; set; }
+        public IStylizer Stylizer { get; set; }
+        public string FileName { get; set; }
+        public bool Debug { get; set; }
+
+        public string CurrentDirectory
+        {
+            get => Importer.CurrentDirectory;
+            set => Importer.CurrentDirectory = value;
+        }
+
+        public INodeProvider NodeProvider
+        {
+            get => _nodeProvider ?? (_nodeProvider = new DefaultNodeProvider());
+            set => _nodeProvider = value;
+        }
+
+        public IImporter Importer
+        {
+            get => _importer;
+            set
+            {
+                _importer = value;
+                _importer.Parser = () => new Parser(Tokenizer.Optimization, Stylizer, _importer)
+                {
+                    NodeProvider = NodeProvider,
+                    Debug = Debug,
+                    CurrentDirectory = CurrentDirectory,
+                    StrictMath = StrictMath
+                };
+            }
+        }
+
+        public bool StrictMath { get; set; }
 
         public Ruleset Parse(string input, string fileName)
         {
@@ -152,7 +154,9 @@ namespace dotless.Core.Parser
             }
 
             if (!Tokenizer.HasCompletedParsing())
-                throw GenerateParserError(new ParsingException("Content after finishing parsing (missing opening bracket?)", Tokenizer.GetNodeLocation(Tokenizer.Location.Index)));
+                throw GenerateParserError(new ParsingException(
+                    "Content after finishing parsing (missing opening bracket?)",
+                    Tokenizer.GetNodeLocation(Tokenizer.Location.Index)));
 
             return root;
         }

@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class RulesetsFixture : SpecFixtureBase
     {
         [Test]
@@ -82,7 +80,8 @@ namespace dotless.Core.Test.Specs
             AssertLess(input, expected);
         }
 
-        [Test, Ignore("Unsupported")]
+        [Test]
+        [Ignore("Unsupported")]
         public void ImplicitParentSelectorPseudoClass()
         {
             // Note: http://github.com/cloudhead/less.js/issues/issue/7

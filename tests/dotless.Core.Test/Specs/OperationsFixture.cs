@@ -1,9 +1,8 @@
+using System;
+using System.Collections.Generic;
+
 namespace dotless.Core.Test.Specs
 {
-    using System;
-    using System.Collections.Generic;
-    using NUnit.Framework;
-
     public class OperationsFixture : SpecFixtureBase
     {
         [Test]
@@ -141,8 +140,10 @@ namespace dotless.Core.Test.Specs
         {
             var variables = new Dictionary<string, string> { { "a", "1px dotted #cccccc" } };
 
-            AssertExpressionError("Cannot apply operator + to the left hand side: 1px dotted #cccccc", 21, "(1px dotted #cccccc) + #252525");
-            AssertExpressionError("Cannot apply operator + to the left hand side: 1px dotted #cccccc", 3, "@a + #252525", variables);
+            AssertExpressionError("Cannot apply operator + to the left hand side: 1px dotted #cccccc", 21,
+                "(1px dotted #cccccc) + #252525");
+            AssertExpressionError("Cannot apply operator + to the left hand side: 1px dotted #cccccc", 3,
+                "@a + #252525", variables);
         }
 
         [Test]
@@ -171,12 +172,13 @@ namespace dotless.Core.Test.Specs
 
         [Test]
         public void UnaryPlus()
-        { 
+        {
             AssertExpression("1px", "+1px");
         }
 
         [Test]
-        public void DivisionWithIdenticalUnitsChangesUnitPrecedence() {
+        public void DivisionWithIdenticalUnitsChangesUnitPrecedence()
+        {
             var input = @"
 .test {
   width: (10px / 5px) + 100;

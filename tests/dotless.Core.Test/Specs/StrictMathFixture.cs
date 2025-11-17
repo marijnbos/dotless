@@ -1,15 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using NUnit.Framework;
-
-namespace dotless.Core.Test.Specs
+﻿namespace dotless.Core.Test.Specs
 {
     [TestFixture]
     public class StrictMathFixture : SpecFixtureBase
     {
-
         [Test]
         public void StrictMathNoParenthesesLeavesExpressionUntouched()
         {

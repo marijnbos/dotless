@@ -11,10 +11,7 @@ namespace dotless.Core
 
         public static ILessEngine GetEngine(DotlessConfiguration config)
         {
-            if (config == null)
-            {
-                config = new WebConfigConfigurationLoader().GetConfiguration();
-            }
+            if (config == null) config = new WebConfigConfigurationLoader().GetConfiguration();
             return new EngineFactory(config).GetEngine(new AspNetContainerFactory());
         }
     }

@@ -1,15 +1,15 @@
+using dotless.Core.Abstractions;
+using dotless.Core.Input;
+using dotless.Core.Response;
+
 namespace dotless.Core
 {
-    using Abstractions;
-    using Input;
-    using Response;
-
     public class HandlerImpl
     {
-        public readonly IHttp Http;
-        public readonly IResponse Response;
         public readonly ILessEngine Engine;
         public readonly IFileReader FileReader;
+        public readonly IHttp Http;
+        public readonly IResponse Response;
 
         public HandlerImpl(IHttp http, IResponse response, ILessEngine engine, IFileReader fileReader)
         {

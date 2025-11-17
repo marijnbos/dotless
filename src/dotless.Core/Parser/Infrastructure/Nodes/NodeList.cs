@@ -1,10 +1,10 @@
+﻿using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using dotless.Core.Plugins;
 
 namespace dotless.Core.Parser.Infrastructure.Nodes
 {
-    using System.Collections;
-    using System.Collections.Generic;
-
     public class NodeList : NodeList<Node>
     {
         public NodeList()
@@ -13,7 +13,7 @@ namespace dotless.Core.Parser.Infrastructure.Nodes
         }
 
         public NodeList(params Node[] nodes)
-            : this((IEnumerable<Node>) nodes)
+            : this((IEnumerable<Node>)nodes)
         {
         }
 
@@ -39,46 +39,13 @@ namespace dotless.Core.Parser.Infrastructure.Nodes
         }
 
         public NodeList(params TNode[] nodes)
-            : this((IEnumerable<TNode>) nodes)
+            : this((IEnumerable<TNode>)nodes)
         {
         }
 
         public NodeList(IEnumerable<TNode> nodes)
         {
             Inner = new List<TNode>(nodes);
-        }
-
-        protected override Node CloneCore() {
-            return new NodeList(Inner.Select(i => i.Clone()));
-        }
-
-        public override void AppendCSS(Env env)
-        {
-            env.Output.AppendMany(Inner);
-        }
-
-        public override void Accept(Plugins.IVisitor visitor)
-        {
-            List<TNode> newInner = new List<TNode>(Inner.Count);
-
-            foreach (TNode inner in Inner)
-            {
-                TNode node = VisitAndReplace<TNode>(inner, visitor, true);
-
-                if (node == null)
-                {
-                    continue;
-                }
-
-                newInner.Add(node);
-            }
-
-            Inner = newInner;
-        }
-
-        public void AddRange(IEnumerable<TNode> nodes)
-        {
-            Inner.AddRange(nodes);
         }
 
         public IEnumerator<TNode> GetEnumerator()
@@ -89,11 +56,6 @@ namespace dotless.Core.Parser.Infrastructure.Nodes
         IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
-        }
-
-        public void InsertRange(int index, IEnumerable<TNode> collection)
-        {
-            Inner.InsertRange(index, collection);
         }
 
         public void Add(TNode item)
@@ -123,12 +85,12 @@ namespace dotless.Core.Parser.Infrastructure.Nodes
 
         public int Count
         {
-            get { return Inner.Count; }
+            get => Inner.Count;
         }
 
         public bool IsReadOnly
         {
-            get { return ((IList) Inner).IsReadOnly; }
+            get => ((IList)Inner).IsReadOnly;
         }
 
         public int IndexOf(TNode item)
@@ -148,8 +110,44 @@ namespace dotless.Core.Parser.Infrastructure.Nodes
 
         public TNode this[int index]
         {
-            get { return Inner[index]; }
-            set { Inner[index] = value; }
+            get => Inner[index];
+            set => Inner[index] = value;
+        }
+
+        protected override Node CloneCore()
+        {
+            return new NodeList(Inner.Select(i => i.Clone()));
+        }
+
+        public override void AppendCSS(Env env)
+        {
+            env.Output.AppendMany(Inner);
+        }
+
+        public override void Accept(IVisitor visitor)
+        {
+            var newInner = new List<TNode>(Inner.Count);
+
+            foreach (var inner in Inner)
+            {
+                var node = VisitAndReplace(inner, visitor, true);
+
+                if (node == null) continue;
+
+                newInner.Add(node);
+            }
+
+            Inner = newInner;
+        }
+
+        public void AddRange(IEnumerable<TNode> nodes)
+        {
+            Inner.AddRange(nodes);
+        }
+
+        public void InsertRange(int index, IEnumerable<TNode> collection)
+        {
+            Inner.InsertRange(index, collection);
         }
     }
 }

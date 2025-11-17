@@ -12,7 +12,7 @@
     <AssemblyName>dotless.AspNet</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile />
+    <TargetFrameworkProfile/>
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
   </PropertyGroup>
@@ -49,11 +49,11 @@
     <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=9.0.0.10, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.9.0.10\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.ComponentModel.Composition" />
-    <Reference Include="System.Configuration" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Net" />
+    <Reference Include="System"/>
+    <Reference Include="System.ComponentModel.Composition"/>
+    <Reference Include="System.Configuration"/>
+    <Reference Include="System.Core"/>
+    <Reference Include="System.Net"/>
     <Reference Include="System.Runtime, Version=4.1.1.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Runtime.4.3.1\lib\net462\System.Runtime.dll</HintPath>
       <Private>True</Private>
@@ -75,39 +75,39 @@
     <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
-    <Reference Include="System.Web" />
-    <Reference Include="System.Web.Abstractions" />
-    <Reference Include="System.Xml" />
+    <Reference Include="System.Web"/>
+    <Reference Include="System.Web.Abstractions"/>
+    <Reference Include="System.Xml"/>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Abstractions\Clock.cs" />
-    <Compile Include="Abstractions\Http.cs" />
-    <Compile Include="Abstractions\IClock.cs" />
-    <Compile Include="Abstractions\IHttp.cs" />
-    <Compile Include="AspNetContainerFactory.cs" />
-    <Compile Include="AspNetHttpHandlerContainerFactory.cs" />
-    <Compile Include="Cache\HttpCache.cs" />
-    <Compile Include="configuration\DotlessConfigurationSectionHandler.cs" />
-    <Compile Include="configuration\IConfigurationManager.cs" />
-    <Compile Include="configuration\WebConfigConfigurationLoader.cs" />
-    <Compile Include="configuration\XmlConfigurationInterpreter.cs" />
-    <Compile Include="HandlerImpl.cs" />
-    <Compile Include="Input\AspRelativePathResolver.cs" />
-    <Compile Include="Input\AspServerPathResolver.cs" />
-    <Compile Include="Input\VirtualFileReader.cs" />
-    <Compile Include="LessWeb.cs" />
-    <Compile Include="LessCssHttpHandler.cs" />
-    <Compile Include="LessCssHttpHandlerBase.cs" />
-    <Compile Include="LessCssHttpHandlerFactory.cs" />
-    <Compile Include="Loggers\AspNetTraceLogger.cs" />
-    <Compile Include="Loggers\AspResponseLogger.cs" />
-    <Compile Include="Parameters\QueryStringParameterSource.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Response\CachedCssResponse.cs" />
-    <Compile Include="Response\CssResponse.cs" />
-    <Compile Include="Response\IResponse.cs" />
-    <Compile Include="Response\QValue.cs" />
-    <Compile Include="Response\QValueList.cs" />
+    <Compile Include="Abstractions\Clock.cs"/>
+    <Compile Include="Abstractions\Http.cs"/>
+    <Compile Include="Abstractions\IClock.cs"/>
+    <Compile Include="Abstractions\IHttp.cs"/>
+    <Compile Include="AspNetContainerFactory.cs"/>
+    <Compile Include="AspNetHttpHandlerContainerFactory.cs"/>
+    <Compile Include="Cache\HttpCache.cs"/>
+    <Compile Include="configuration\DotlessConfigurationSectionHandler.cs"/>
+    <Compile Include="configuration\IConfigurationManager.cs"/>
+    <Compile Include="configuration\WebConfigConfigurationLoader.cs"/>
+    <Compile Include="configuration\XmlConfigurationInterpreter.cs"/>
+    <Compile Include="HandlerImpl.cs"/>
+    <Compile Include="Input\AspRelativePathResolver.cs"/>
+    <Compile Include="Input\AspServerPathResolver.cs"/>
+    <Compile Include="Input\VirtualFileReader.cs"/>
+    <Compile Include="LessWeb.cs"/>
+    <Compile Include="LessCssHttpHandler.cs"/>
+    <Compile Include="LessCssHttpHandlerBase.cs"/>
+    <Compile Include="LessCssHttpHandlerFactory.cs"/>
+    <Compile Include="Loggers\AspNetTraceLogger.cs"/>
+    <Compile Include="Loggers\AspResponseLogger.cs"/>
+    <Compile Include="Parameters\QueryStringParameterSource.cs"/>
+    <Compile Include="Properties\AssemblyInfo.cs"/>
+    <Compile Include="Response\CachedCssResponse.cs"/>
+    <Compile Include="Response\CssResponse.cs"/>
+    <Compile Include="Response\IResponse.cs"/>
+    <Compile Include="Response\QValue.cs"/>
+    <Compile Include="Response\QValueList.cs"/>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\dotless.Core\dotless.Core.csproj">
@@ -116,7 +116,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <None Include="app.config" />
+    <None Include="app.config"/>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.DotNet.Analyzers.Compatibility">
@@ -227,7 +227,7 @@
       <Version>4.3.0</Version>
     </PackageReference>
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

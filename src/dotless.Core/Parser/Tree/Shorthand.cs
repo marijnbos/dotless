@@ -1,25 +1,27 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Plugins;
-
     public class Shorthand : Node
     {
-        public Node First { get; set; }
-        public Node Second { get; set; }
-
         public Shorthand(Node first, Node second)
         {
             First = first;
             Second = second;
         }
 
-        public override Node Evaluate(Env env) {
+        public Node First { get; set; }
+        public Node Second { get; set; }
+
+        public override Node Evaluate(Env env)
+        {
             return new Shorthand(First.Evaluate(env), Second.Evaluate(env));
         }
 
-        protected override Node CloneCore() {
+        protected override Node CloneCore()
+        {
             return new Shorthand(First.Clone(), Second.Clone());
         }
 

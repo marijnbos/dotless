@@ -1,12 +1,12 @@
+﻿using System;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-    using System;
-    using Exceptions;
-
     public class ColorFunction : Function
     {
         protected override Node Evaluate(Env env)

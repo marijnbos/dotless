@@ -1,17 +1,12 @@
-using System;
-using System.Reflection.Emit;
-using System.Security.Policy;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using dotless.Core.Importers;
+using dotless.Core.Input;
 
 namespace dotless.Core.Test.Specs
 {
-    using System.Collections.Generic;
-    using Core.Importers;
-    using Core.Parser;
-    using NUnit.Framework;
-    using System.IO;
-    using System.Reflection;
-
-    class EmbeddedPathResolver : dotless.Core.Input.IPathResolver
+    internal class EmbeddedPathResolver : IPathResolver
     {
         public string GetFullPath(string path)
         {
@@ -21,11 +16,12 @@ namespace dotless.Core.Test.Specs
 
     public class ImportFixture : SpecFixtureBase
     {
-        private static Parser GetEmbeddedParser(bool isUrlRewritingDisabled, bool importAllFilesAsLess, bool importCssInline)
+        private static Parser.Parser GetEmbeddedParser(bool isUrlRewritingDisabled, bool importAllFilesAsLess,
+            bool importCssInline)
         {
-            var fileReader = new dotless.Core.Input.FileReader(new EmbeddedPathResolver());
+            var fileReader = new FileReader(new EmbeddedPathResolver());
 
-            return new Parser
+            return new Parser.Parser
             {
                 Importer = new Importer(fileReader)
                 {
@@ -36,12 +32,13 @@ namespace dotless.Core.Test.Specs
             };
         }
 
-        private static Parser GetParser()
+        private static Parser.Parser GetParser()
         {
             return GetParser(false, false, false);
         }
 
-        private static Parser GetParser(bool isUrlRewritingDisabled, bool importAllFilesAsLess, bool importCssInline)
+        private static Parser.Parser GetParser(bool isUrlRewritingDisabled, bool importAllFilesAsLess,
+            bool importCssInline)
         {
             var imports = new Dictionary<string, string>();
 
@@ -113,7 +110,7 @@ body { background-color: foo; }
   color: @c;
 }
 ";
-          
+
             imports["import/first.less"] =
                 @"
 @import ""sub1/second.less"";
@@ -124,7 +121,7 @@ body { background-color: foo; }
   background: url(../image.gif);
   background: url(@path);
 }
-";          
+";
             imports["import/sub1/second.less"] =
                 @"
 @pathsep: '/';
@@ -363,11 +360,15 @@ body { margin-right: @a; }";
 body { background-color: blue; }
 ";
 
-            return new Parser { 
-                Importer = new Importer(new DictionaryReader(imports)) { 
+            return new Parser.Parser
+            {
+                Importer = new Importer(new DictionaryReader(imports))
+                {
                     IsUrlRewritingDisabled = isUrlRewritingDisabled,
                     ImportAllFilesAsLess = importAllFilesAsLess,
-                    InlineCssFiles = importCssInline} };
+                    InlineCssFiles = importCssInline
+                }
+            };
         }
 
         [Test]
@@ -440,17 +441,21 @@ body { background-color: blue; }
 }
 ";
             var parser = GetParser();
-            
-            DictionaryReader dictionaryReader = (DictionaryReader)((Importer)parser.Importer).FileReader;
-            
+
+            var dictionaryReader = (DictionaryReader)((Importer)parser.Importer).FileReader;
+
             AssertLess(input, expected, parser);
 
             // Calling the file reader with url's with a protocolis asking for trouble
-            Assert.Equals(1, dictionaryReader.DoesFileExistCalls.Count, "We should not ask the file reader if a protocol file exists");
-            Assert.Equals(1, dictionaryReader.GetFileContentsCalls.Count, "We should not ask the file reader if a protocol file exists");
+            Assert.Equals(1, dictionaryReader.DoesFileExistCalls.Count,
+                "We should not ask the file reader if a protocol file exists");
+            Assert.Equals(1, dictionaryReader.GetFileContentsCalls.Count,
+                "We should not ask the file reader if a protocol file exists");
 
-            Assert.Equals(@"import/other-protocol-test.less", dictionaryReader.DoesFileExistCalls[0], "We should not ask the file reader if a protocol file exists");
-            Assert.Equals(@"import/other-protocol-test.less", dictionaryReader.GetFileContentsCalls[0], "We should not ask the file reader if a protocol file exists");
+            Assert.Equals(@"import/other-protocol-test.less", dictionaryReader.DoesFileExistCalls[0],
+                "We should not ask the file reader if a protocol file exists");
+            Assert.Equals(@"import/other-protocol-test.less", dictionaryReader.GetFileContentsCalls[0],
+                "We should not ask the file reader if a protocol file exists");
         }
 
         [Test]
@@ -460,14 +465,16 @@ body { background-color: blue; }
 @import url(http://fonts.googleapis.com/css?family=Open+Sans:regular,bold);";
 
             var parser = GetParser();
-            
-            DictionaryReader dictionaryReader = (DictionaryReader)((Importer)parser.Importer).FileReader;
-            
+
+            var dictionaryReader = (DictionaryReader)((Importer)parser.Importer).FileReader;
+
             AssertLessUnchanged(input, parser);
 
             // Calling the file reader with url's with a protocolis asking for trouble
-            Assert.Equals(0, dictionaryReader.DoesFileExistCalls.Count, "We should not ask the file reader if a protocol file exists");
-            Assert.Equals(0, dictionaryReader.GetFileContentsCalls.Count, "We should not ask the file reader if a protocol file exists");
+            Assert.Equals(0, dictionaryReader.DoesFileExistCalls.Count,
+                "We should not ask the file reader if a protocol file exists");
+            Assert.Equals(0, dictionaryReader.GetFileContentsCalls.Count,
+                "We should not ask the file reader if a protocol file exists");
         }
 
         [Test]
@@ -481,7 +488,7 @@ body { background-color: blue; }
 }
 ";
             var parser = GetParser();
-    
+
             AssertLess(input, expected, parser);
         }
 
@@ -651,7 +658,8 @@ from line 3 in file 'test.less':
 
             var parser = GetParser();
 
-            AssertError(".less cannot import non local less files [http://www.someone.com/external1.less].", input, parser);
+            AssertError(".less cannot import non local less files [http://www.someone.com/external1.less].", input,
+                parser);
         }
 
         [Test]
@@ -661,7 +669,8 @@ from line 3 in file 'test.less':
 
             var parser = GetParser();
 
-            AssertError("You are importing a file ending in .less that cannot be found [external1.less].", input, parser);
+            AssertError("You are importing a file ending in .less that cannot be found [external1.less].", input,
+                parser);
         }
 
         [Test]
@@ -671,7 +680,8 @@ from line 3 in file 'test.less':
 
             var parser = GetParser();
 
-            AssertError(".less cannot import non local less files [http://www.someone.com/external1.less].", input, parser);
+            AssertError(".less cannot import non local less files [http://www.someone.com/external1.less].", input,
+                parser);
         }
 
         [Test]
@@ -702,7 +712,7 @@ from line 3 in file 'test.less':
             var parser = GetParser();
 
             Assert.That(() => Evaluate(input, parser),
-                Throws.InstanceOf<System.IO.FileNotFoundException>()
+                Throws.InstanceOf<FileNotFoundException>()
                     .With.Property("FileName").EqualTo("external1.less"));
         }
 
@@ -1022,7 +1032,8 @@ body {
         }
 
         [Test]
-        public void ExtendingNestedReferenceRulesIgnoresRulesFromParentRuleset() {
+        public void ExtendingNestedReferenceRulesIgnoresRulesFromParentRuleset()
+        {
             var input = @"
 @import (reference) ""reference/ruleset-with-child-ruleset-and-rules.less"";
 
@@ -1540,7 +1551,7 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
   [2]: /end of file";
             AssertError(expectedError, input);
         }
-		
+
 
         [Test]
         public void ImportProtocolCssInsideMixinsWithNestedGuards()
@@ -1557,7 +1568,7 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
 .generateImports(Lato);
 .generateImports(Cabin);
 ";
-            
+
             var expected = @"
 @import url(https://fonts.googleapis.com/css?family=Lato);
 
@@ -1684,8 +1695,8 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
         }
 
         [Test]
-        public void ImportsWithinRulesetsGenerateCallableMixins() {
-
+        public void ImportsWithinRulesetsGenerateCallableMixins()
+        {
             var input = @"
 .namespace {
   @import ""reference/mixins/test.less"";
@@ -1701,8 +1712,8 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
         }
 
         [Test]
-        public void ExtendedReferenceImportWithMultipleGeneratedSelectorsOnlyOutputsExtendedSelectors() {
-
+        public void ExtendedReferenceImportWithMultipleGeneratedSelectorsOnlyOutputsExtendedSelectors()
+        {
             var input = @"
 @import (reference) ""multiple-generated-selectors.less"";
 
@@ -1718,7 +1729,8 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
         }
 
         [Test]
-        public void RelativeImportsHonorCurrentDirectory() {
+        public void RelativeImportsHonorCurrentDirectory()
+        {
             var input = @"
 @import ""import-test-a.less"";
 ";
@@ -1757,7 +1769,8 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
         }
 
         [Test]
-        public void CssImportsAreHoistedToBeginningOfFile() {
+        public void CssImportsAreHoistedToBeginningOfFile()
+        {
             var input = @"
 @font-face {
   font-family: ""Epsilon"";
@@ -1779,7 +1792,8 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
         }
 
         [Test]
-        public void RelativeImportInMixinDefinition() {
+        public void RelativeImportInMixinDefinition()
+        {
             var input = @"
 @import ""import-in-mixin/mixin-definition.less"";
 .import();
@@ -1794,7 +1808,8 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
         }
 
         [Test]
-        public void ReferenceImportDoesNotOutputUnreferencedStyles() {
+        public void ReferenceImportDoesNotOutputUnreferencedStyles()
+        {
             var input = @"
 @import (reference) ""reference-mixin-issue.less"";
 
@@ -1823,7 +1838,8 @@ unrecognized @import option 'invalid-option' on line 1 in file 'test.less':
         }
 
         [Test]
-        public void MixinWithMediaBlock() {
+        public void MixinWithMediaBlock()
+        {
             var input = @"
 .mixin() {
   @media (min-width: 100px) {

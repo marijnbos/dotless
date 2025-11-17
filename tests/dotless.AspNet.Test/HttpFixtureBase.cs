@@ -1,15 +1,14 @@
 using System;
+using System.Collections.Specialized;
+using System.IO;
+using System.Web;
+using dotless.Core.Abstractions;
+using dotless.Core.configuration;
+using Moq;
+using NUnit.Framework;
 
 namespace dotless.TestFixtures
 {
-    using System.Collections.Specialized;
-    using System.Web;
-    using Core.Abstractions;
-    using Core.configuration;
-    using Moq;
-    using NUnit.Framework;
-    using System.IO;
-
     public class HttpFixtureBase
     {
         protected Mock<HttpContextBase> HttpContext { get; set; }

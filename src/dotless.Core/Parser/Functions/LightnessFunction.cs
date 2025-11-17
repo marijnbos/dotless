@@ -1,9 +1,9 @@
+﻿using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public class LightenFunction : HslColorFunctionBase
     {
         protected override Node EvalHsl(HslColor color)
@@ -13,7 +13,7 @@ namespace dotless.Core.Parser.Functions
 
         protected override Node EditHsl(HslColor color, Number number)
         {
-            color.Lightness += number.Value/100;
+            color.Lightness += number.Value / 100;
             return color.ToRgbColor();
         }
     }
@@ -30,7 +30,8 @@ namespace dotless.Core.Parser.Functions
     {
         protected override Node EditHsl(HslColor color, Number number)
         {
-            WarnNotSupportedByLessJS("lightness(color, number)", "lighten(color, number) or its opposite darken(color, number),");
+            WarnNotSupportedByLessJS("lightness(color, number)",
+                "lighten(color, number) or its opposite darken(color, number),");
 
             return base.EditHsl(color, number);
         }

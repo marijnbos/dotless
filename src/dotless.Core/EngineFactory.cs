@@ -1,19 +1,20 @@
+using dotless.Core.configuration;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace dotless.Core
 {
-    using configuration;
-    using Microsoft.Extensions.DependencyInjection;
-
     public class EngineFactory
     {
-        public DotlessConfiguration Configuration { get; set; }
-
         public EngineFactory(DotlessConfiguration configuration)
         {
             Configuration = configuration;
         }
+
         public EngineFactory() : this(DotlessConfiguration.GetDefault())
         {
         }
+
+        public DotlessConfiguration Configuration { get; set; }
 
         public ILessEngine GetEngine()
         {

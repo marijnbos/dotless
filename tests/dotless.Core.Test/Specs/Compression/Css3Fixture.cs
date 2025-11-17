@@ -1,7 +1,5 @@
-namespace dotless.Core.Test.Specs.Compression
+﻿namespace dotless.Core.Test.Specs.Compression
 {
-    using NUnit.Framework;
-
     public class Css3Fixture : CompressedSpecFixtureBase
     {
         [Test]

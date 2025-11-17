@@ -1,5 +1,4 @@
-using System.Linq;
-using dotless.Core.Parser.Infrastructure;
+﻿using dotless.Core.Parser.Infrastructure;
 using dotless.Core.Parser.Infrastructure.Nodes;
 using dotless.Core.Plugins;
 
@@ -10,17 +9,14 @@ namespace dotless.Core.Parser.Tree
         public GuardedRuleset(NodeList<Selector> selectors, NodeList rules, Condition condition)
             : base(selectors, rules)
         {
-            this.Condition = condition;
+            Condition = condition;
         }
 
         public Condition Condition { get; set; }
 
         public override Node Evaluate(Env env)
         {
-            if (Condition.Passes(env))
-            {
-                return EvaluateRulesForFrame(this, env);
-            }
+            if (Condition.Passes(env)) return EvaluateRulesForFrame(this, env);
             return new NodeList();
         }
 

@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class BlueFixture : SpecFixtureBase
     {
         [Test]
@@ -31,7 +29,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestBlueInfo()
         {
-            var blueInfo1 = "blue(color, number) is not supported by less.js, so this will work but not compile with other less implementations.";
+            var blueInfo1 =
+                "blue(color, number) is not supported by less.js, so this will work but not compile with other less implementations.";
 
             AssertExpressionLogMessage(blueInfo1, "blue(#123456, 10)");
         }

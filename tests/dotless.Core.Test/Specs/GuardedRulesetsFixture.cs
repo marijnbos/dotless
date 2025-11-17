@@ -1,12 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
-namespace dotless.Core.Test.Specs
+﻿namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class GuardedRulesetsFixture : SpecFixtureBase
     {
         [Test]
@@ -31,6 +24,7 @@ namespace dotless.Core.Test.Specs
 
             AssertLess(input, expected);
         }
+
         [Test]
         public void NestedGuardedRulesetWithSelector()
         {

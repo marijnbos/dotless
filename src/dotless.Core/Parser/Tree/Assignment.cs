@@ -1,25 +1,27 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-
     public class Assignment : Node
     {
-        public string Key { get; set; }
-        public Node Value { get; set; }
-
         public Assignment(string key, Node value)
         {
             Key = key;
             Value = value;
         }
 
+        public string Key { get; set; }
+        public Node Value { get; set; }
+
         public override Node Evaluate(Env env)
         {
-            return new Assignment(Key, Value.Evaluate(env)) {Location = Location};
+            return new Assignment(Key, Value.Evaluate(env)) { Location = Location };
         }
 
-        protected override Node CloneCore() {
+        protected override Node CloneCore()
+        {
             return new Assignment(Key, Value.Clone());
         }
 
@@ -31,7 +33,7 @@ namespace dotless.Core.Parser.Tree
                 .Append(Value);
         }
 
-        public override void Accept(Plugins.IVisitor visitor)
+        public override void Accept(IVisitor visitor)
         {
             Value = VisitAndReplace(Value, visitor);
         }

@@ -1,12 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using dotless.Core;
 
 namespace dotless.Benchmark
 {
-    using System.Collections.Generic;
-
     public class Program
     {
         public static void Main(string[] args)
@@ -21,16 +20,16 @@ namespace dotless.Benchmark
 
             Func<string, ILessEngine, int> runTest =
                 (file, engine) => Enumerable
-                                      .Range(0, rounds)
-                                      .Select(i =>
-                                      {
-                                          engine.ResetImports();
-                                          var starttime = DateTime.Now;
-                                          engine.TransformToCss(contents[file], file);
-                                          var duration = (DateTime.Now - starttime);
-                                          return duration.Milliseconds;
-                                      })
-                                      .Sum();
+                    .Range(0, rounds)
+                    .Select(i =>
+                    {
+                        engine.ResetImports();
+                        var starttime = DateTime.Now;
+                        engine.TransformToCss(contents[file], file);
+                        var duration = DateTime.Now - starttime;
+                        return duration.Milliseconds;
+                    })
+                    .Sum();
 
             Console.WriteLine("Press Enter to begin benchmark");
             Console.ReadLine();
@@ -39,17 +38,14 @@ namespace dotless.Benchmark
 
             RunBenchmark(files, contents, rounds, runTest);
 
-            while(Console.ReadKey().Key == ConsoleKey.R)
+            while (Console.ReadKey().Key == ConsoleKey.R)
                 RunBenchmark(files, contents, rounds, runTest);
-            
         }
 
-        private static void RunBenchmark(string[] files, Dictionary<string, string> contents, int rounds, Func<string, ILessEngine, int> runTest)
+        private static void RunBenchmark(string[] files, Dictionary<string, string> contents, int rounds,
+            Func<string, ILessEngine, int> runTest)
         {
-            var engines = new ILessEngine[]
-                              {
-                                  new LessEngine()
-                              };
+            var engines = new ILessEngine[] { new LessEngine() };
 
 
             Console.Write("       File        |     Size     |");
@@ -58,6 +54,7 @@ namespace dotless.Benchmark
                 Console.Write(engine.GetType().Name.PadRight(24).PadLeft(29));
                 Console.Write('|');
             }
+
             Console.WriteLine();
             Console.WriteLine(new string('-', 35 + 30 * engines.Length));
 
@@ -68,7 +65,6 @@ namespace dotless.Benchmark
 
                 var times = new List<double>();
                 foreach (var engine in engines)
-                {
                     try
                     {
                         var time = runTest(file, engine) / 1000d;
@@ -79,7 +75,7 @@ namespace dotless.Benchmark
                     {
                         Console.Write("Failed                      | ");
                     }
-                }
+
                 if (times.Count == 2)
                     Console.Write("{0,4:0.#}x", times[0] / times[1]);
                 Console.WriteLine();

@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class SaturationFixture : SpecFixtureBase
     {
         [Test]
@@ -20,7 +18,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestEditSaturationInfo()
         {
-            var info1 = "saturation(color, number) is not supported by less.js, so this will work but not compile with other less implementations." +
+            var info1 =
+                "saturation(color, number) is not supported by less.js, so this will work but not compile with other less implementations." +
                 @" You may want to consider using saturate(color, number) or its opposite desaturate(color, number), which does the same thing and is supported.";
 
             AssertExpressionLogMessage(info1, "saturation(blue, 23)");
@@ -88,17 +87,22 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestEditSaturationTestsTypes()
         {
-            AssertExpressionError("Expected color in function 'saturation', found \"foo\"", 11, "saturation(\"foo\", 10%)");
-            AssertExpressionError("Expected number in function 'saturation', found \"foo\"", 17, "saturation(#fff, \"foo\")");
+            AssertExpressionError("Expected color in function 'saturation', found \"foo\"", 11,
+                "saturation(\"foo\", 10%)");
+            AssertExpressionError("Expected number in function 'saturation', found \"foo\"", 17,
+                "saturation(#fff, \"foo\")");
         }
 
         [Test]
         public void TestEditSaturationTestsTypes2()
         {
             AssertExpressionError("Expected color in function 'saturate', found \"foo\"", 9, "saturate(\"foo\", 10%)");
-            AssertExpressionError("Expected number in function 'saturate', found \"foo\"", 15, "saturate(#fff, \"foo\")");
-            AssertExpressionError("Expected color in function 'desaturate', found \"foo\"", 11, "desaturate(\"foo\", 10%)");
-            AssertExpressionError("Expected number in function 'desaturate', found \"foo\"", 17, "desaturate(#fff, \"foo\")");
+            AssertExpressionError("Expected number in function 'saturate', found \"foo\"", 15,
+                "saturate(#fff, \"foo\")");
+            AssertExpressionError("Expected color in function 'desaturate', found \"foo\"", 11,
+                "desaturate(\"foo\", 10%)");
+            AssertExpressionError("Expected number in function 'desaturate', found \"foo\"", 17,
+                "desaturate(#fff, \"foo\")");
         }
     }
 }

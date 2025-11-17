@@ -7,11 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Resource\data-uri\lobster.woff" />
-    <None Remove="Resource\data-uri\unicorn.gif" />
-    <None Remove="Resource\Embedded.css" />
-    <None Remove="Resource\Embedded.less" />
-    <None Remove="Resource\Embedded2.less" />
+    <None Remove="Resource\data-uri\lobster.woff"/>
+    <None Remove="Resource\data-uri\unicorn.gif"/>
+    <None Remove="Resource\Embedded.css"/>
+    <None Remove="Resource\Embedded.less"/>
+    <None Remove="Resource\Embedded2.less"/>
   </ItemGroup>
 
   <ItemGroup>
@@ -24,28 +24,28 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Resource\Embedded.css" />
-    <EmbeddedResource Include="Resource\Embedded.less" />
-    <EmbeddedResource Include="Resource\Embedded2.less" />
+    <EmbeddedResource Include="Resource\Embedded.css"/>
+    <EmbeddedResource Include="Resource\Embedded.less"/>
+    <EmbeddedResource Include="Resource\Embedded2.less"/>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Castle.Core" Version="5.2.1" />
-    <PackageReference Include="Microsoft.DotNet.Analyzers.Compatibility" Version="0.1.2-alpha" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.10" />
-    <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="9.0.10" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
-    <PackageReference Include="Moq" Version="4.9.0" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="NUnit" Version="4.4.0" />
-    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
-    <PackageReference Update="Microsoft.NETCore.App" Version="2.2.8" />
-    <PackageReference Include="System.AppContext" Version="4.3.0" />
-    <PackageReference Include="System.Collections.Concurrent" Version="4.3.0" />
+    <PackageReference Include="Castle.Core" Version="5.2.1"/>
+    <PackageReference Include="Microsoft.DotNet.Analyzers.Compatibility" Version="0.1.2-alpha"/>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.10"/>
+    <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="9.0.10"/>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0"/>
+    <PackageReference Include="Moq" Version="4.9.0"/>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4"/>
+    <PackageReference Include="NUnit" Version="4.4.0"/>
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0"/>
+    <PackageReference Update="Microsoft.NETCore.App" Version="2.2.8"/>
+    <PackageReference Include="System.AppContext" Version="4.3.0"/>
+    <PackageReference Include="System.Collections.Concurrent" Version="4.3.0"/>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\dotless.Core\dotless.Core.csproj" />
+    <ProjectReference Include="..\..\src\dotless.Core\dotless.Core.csproj"/>
   </ItemGroup>
 
 </Project>

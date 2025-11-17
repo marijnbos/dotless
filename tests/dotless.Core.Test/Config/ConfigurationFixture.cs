@@ -1,15 +1,12 @@
+using System;
+using dotless.Core.Cache;
+using dotless.Core.configuration;
+using dotless.Core.Input;
+using dotless.Core.Loggers;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace dotless.Core.Test.Config
 {
-    using System;
-    using Core;
-    using Core.Cache;
-    using Core.configuration;
-    using Core.Input;
-    using Core.Loggers;
-    using Core.Parser;
-    using NUnit.Framework;
-    using Microsoft.Extensions.DependencyInjection;
-
     public class ConfigurationFixture
     {
         private ILessEngine GetEngine(DotlessConfiguration config)
@@ -87,7 +84,7 @@ namespace dotless.Core.Test.Config
 
             var serviceLocator = new ContainerFactory().GetContainer(config);
 
-            var parser = serviceLocator.GetRequiredService<Parser>();
+            var parser = serviceLocator.GetRequiredService<Parser.Parser>();
 
             Assert.That(parser.Tokenizer.Optimization, Is.EqualTo(7));
         }
@@ -110,10 +107,17 @@ namespace dotless.Core.Test.Config
 
         public class DummyLogger : Logger
         {
-            public DummyLogger(LogLevel level) : base(level) { }
-            public DummyLogger(DotlessConfiguration config) : base(config.LogLevel) { }
+            public DummyLogger(LogLevel level) : base(level)
+            {
+            }
 
-            protected override void Log(string message) { }
+            public DummyLogger(DotlessConfiguration config) : base(config.LogLevel)
+            {
+            }
+
+            protected override void Log(string message)
+            {
+            }
         }
 
         public class DummyFileReader : IFileReader
@@ -135,7 +139,7 @@ namespace dotless.Core.Test.Config
 
             public bool UseCacheDependencies
             {
-                get { throw new NotImplementedException(); }
+                get => throw new NotImplementedException();
             }
         }
     }

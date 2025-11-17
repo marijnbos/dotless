@@ -22,24 +22,20 @@ namespace dotless.Core
             if (useHost)
             {
                 var host = Host.CreateDefaultBuilder()
-                    .ConfigureServices(services =>
-                    {
-                        RegisterServices(services, configuration);
-                    })
+                    .ConfigureServices(services => { RegisterServices(services, configuration); })
                     .Build();
 
                 // Return the host’s service provider
                 return host.Services;
             }
-            else
+
             {
                 var services = GetServices(configuration);
 
                 // Build manually with validation enabled
                 return services.BuildServiceProvider(new ServiceProviderOptions
                 {
-                    ValidateOnBuild = true,
-                    ValidateScopes = true
+                    ValidateOnBuild = true, ValidateScopes = true
                 });
             }
         }

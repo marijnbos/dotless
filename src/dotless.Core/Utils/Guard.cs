@@ -1,14 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
 
 namespace dotless.Core.Utils
 {
-    using System.Collections.Generic;
-    using Exceptions;
-    using Parser.Infrastructure;
-    using Parser.Infrastructure.Nodes;
-    using Parser;
-
     public static class Guard
     {
         public static void Expect(string expected, string actual, object @in, NodeLocation location)
@@ -38,19 +37,21 @@ namespace dotless.Core.Utils
             throw new ParsingException(message, location);
         }
 
-        public static TExpected ExpectNode<TExpected>(Node actual, object @in, NodeLocation location) where TExpected : Node
+        public static TExpected ExpectNode<TExpected>(Node actual, object @in, NodeLocation location)
+            where TExpected : Node
         {
             if (actual is TExpected)
-                return (TExpected) actual;
+                return (TExpected)actual;
 
-            var expected = typeof (TExpected).Name.ToLowerInvariant();
+            var expected = typeof(TExpected).Name.ToLowerInvariant();
 
             var message = string.Format("Expected {0} in {1}, found {2}", expected, @in, actual.ToCSS(new Env(null)));
 
             throw new ParsingException(message, location);
         }
 
-        public static void ExpectNodeToBeOneOf<TExpected1, TExpected2>(Node actual, object @in, NodeLocation location) where TExpected1 : Node where TExpected2 : Node
+        public static void ExpectNodeToBeOneOf<TExpected1, TExpected2>(Node actual, object @in, NodeLocation location)
+            where TExpected1 : Node where TExpected2 : Node
         {
             if (actual is TExpected1 || actual is TExpected2)
                 return;
@@ -58,12 +59,14 @@ namespace dotless.Core.Utils
             var expected1 = typeof(TExpected1).Name.ToLowerInvariant();
             var expected2 = typeof(TExpected2).Name.ToLowerInvariant();
 
-            var message = string.Format("Expected {0} or {1} in {2}, found {3}", expected1, expected2, @in, actual.ToCSS(new Env(null)));
+            var message = string.Format("Expected {0} or {1} in {2}, found {3}", expected1, expected2, @in,
+                actual.ToCSS(new Env(null)));
 
             throw new ParsingException(message, location);
         }
 
-        public static List<TExpected> ExpectAllNodes<TExpected>(IEnumerable<Node> actual, object @in, NodeLocation location) where TExpected : Node
+        public static List<TExpected> ExpectAllNodes<TExpected>(IEnumerable<Node> actual, object @in,
+            NodeLocation location) where TExpected : Node
         {
             return actual.Select(node => ExpectNode<TExpected>(node, @in, location)).ToList();
         }
@@ -97,7 +100,5 @@ namespace dotless.Core.Utils
 
             throw new ParsingException(message, location);
         }
-
-         
     }
 }

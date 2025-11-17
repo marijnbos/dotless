@@ -1,8 +1,8 @@
+﻿using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Infrastructure.Nodes;
-    using Tree;
-
     public class FadeInFunction : ColorFunctionBase
     {
         protected override Node Eval(Color color)
@@ -12,9 +12,9 @@ namespace dotless.Core.Parser.Functions
 
         protected override Node EditColor(Color color, Number number)
         {
-            var alpha = number.Value/100d;
+            var alpha = number.Value / 100d;
 
-            return new Color(color.R, color.G, color.B, ProcessAlpha( color.Alpha, alpha));
+            return new Color(color.R, color.G, color.B, ProcessAlpha(color.Alpha, alpha));
         }
 
         protected virtual double ProcessAlpha(double originalAlpha, double newAlpha)
@@ -23,11 +23,12 @@ namespace dotless.Core.Parser.Functions
         }
     }
 
-    public class AlphaFunction : FadeInFunction 
+    public class AlphaFunction : FadeInFunction
     {
         protected override Node EditColor(Color color, Number number)
         {
-            WarnNotSupportedByLessJS("alpha(color, number)", "fadein(color, number) or the opposite fadeout(color, number),");
+            WarnNotSupportedByLessJS("alpha(color, number)",
+                "fadein(color, number) or the opposite fadeout(color, number),");
 
             return base.EditColor(color, number);
         }
@@ -43,9 +44,9 @@ namespace dotless.Core.Parser.Functions
 
     public class FadeFunction : AlphaFunction
     {
-        protected override double  ProcessAlpha(double originalAlpha, double newAlpha)
+        protected override double ProcessAlpha(double originalAlpha, double newAlpha)
         {
- 	        return newAlpha;
+            return newAlpha;
         }
     }
 }

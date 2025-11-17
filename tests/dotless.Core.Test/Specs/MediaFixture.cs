@@ -1,8 +1,5 @@
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-    using System.Collections.Generic;
-
     public class MediaFixture : SpecFixtureBase
     {
         [Test]
@@ -55,12 +52,13 @@ namespace dotless.Core.Test.Specs
 ";
 
             var createEnv = DefaultEnv;
-            DefaultEnv = () => {
+            DefaultEnv = () =>
+            {
                 var env = createEnv();
                 env.Compress = true;
                 return env;
             };
-            
+
             AssertLess(input, "");
 
             DefaultEnv = createEnv;
@@ -625,7 +623,8 @@ body {
         }
 
         [Test]
-        public void VariableInMediaQueryWithNestedMediaBlock() {
+        public void VariableInMediaQueryWithNestedMediaBlock()
+        {
             var input = @"
 @screen-sm-max: 979px;
 

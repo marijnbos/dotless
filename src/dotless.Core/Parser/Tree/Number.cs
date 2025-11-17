@@ -1,16 +1,13 @@
+﻿using System;
+using System.Globalization;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Tree
 {
-    using System.Globalization;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Utils;
-    using System;
-
     public class Number : Node, IOperable, IComparable
     {
-        public double Value { get; set; }
-        public string Unit { get; set; }
-
         private bool preferUnitFromSecondOperand;
 
         public Number(string value, string unit)
@@ -30,36 +27,23 @@ namespace dotless.Core.Parser.Tree
         {
         }
 
-        /// <summary>
-        ///  Formats the value (no unit) based on precision.
-        /// </summary>
-        private string FormatValue()
-        {
-            return Value.ToString("0." +new string('#', GetPrecision()), CultureInfo.InvariantCulture);
-        }
+        public double Value { get; set; }
+        public string Unit { get; set; }
 
-        /// <summary>
-        ///  Gets the precision for the value based on the unit
-        /// </summary>
-        private int GetPrecision()
+        public int CompareTo(object obj)
         {
-            //TODO: It would be nice to look up which units have sensible precision.
-            //      e.g. do sub pixels or sub points make sense?
-            //      e.g. does it make sense for anything other than em to have more precision? Radians?
-            //
-            // For now, follow less.js and allow any number of decimals
-            return 9;
-        }
+            var n = obj as Number;
 
-        protected override Node CloneCore() {
-            return new Number(Value, Unit);
-        }
+            if (n)
+            {
+                if (n.Value > Value) return -1;
 
-        public override void AppendCSS(Env env)
-        {
-            env.Output
-                .Append(FormatValue())
-                .Append(Unit);
+                if (n.Value < Value) return 1;
+
+                return 0;
+            }
+
+            return -1;
         }
 
 
@@ -73,20 +57,26 @@ namespace dotless.Core.Parser.Tree
         {
             Guard.ExpectNode<Number>(other, "right hand side of " + op.Operator, op.Location);
 
-            var dim = (Number) other;
+            var dim = (Number)other;
 
             var unit = Unit;
             var otherUnit = dim.Unit;
 
-            if (preferUnitFromSecondOperand && !string.IsNullOrEmpty(otherUnit)) {
+            if (preferUnitFromSecondOperand && !string.IsNullOrEmpty(otherUnit))
+            {
                 unit = otherUnit;
-            } else if (string.IsNullOrEmpty(unit)) {
+            }
+            else if (string.IsNullOrEmpty(unit))
+            {
                 unit = otherUnit;
-            } else if (!string.IsNullOrEmpty(otherUnit)) {
+            }
+            else if (!string.IsNullOrEmpty(otherUnit))
+            {
                 // convert units
             }
 
-            return new Number(Operation.Operate(op.Operator, Value, dim.Value), unit) {
+            return new Number(Operation.Operate(op.Operator, Value, dim.Value), unit)
+            {
                 // less.js treats division as a special case: if it's the only operation,
                 // units are kept. However, if the result is then operated on again, and 
                 // the second operand has a unit, it gets the unit from that operand.
@@ -99,6 +89,39 @@ namespace dotless.Core.Parser.Tree
             return new Color(Value, Value, Value);
         }
 
+        /// <summary>
+        ///     Formats the value (no unit) based on precision.
+        /// </summary>
+        private string FormatValue()
+        {
+            return Value.ToString("0." + new string('#', GetPrecision()), CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        ///     Gets the precision for the value based on the unit
+        /// </summary>
+        private int GetPrecision()
+        {
+            //TODO: It would be nice to look up which units have sensible precision.
+            //      e.g. do sub pixels or sub points make sense?
+            //      e.g. does it make sense for anything other than em to have more precision? Radians?
+            //
+            // For now, follow less.js and allow any number of decimals
+            return 9;
+        }
+
+        protected override Node CloneCore()
+        {
+            return new Number(Value, Unit);
+        }
+
+        public override void AppendCSS(Env env)
+        {
+            env.Output
+                .Append(FormatValue())
+                .Append(Unit);
+        }
+
         public double ToNumber()
         {
             return ToNumber(1d);
@@ -106,35 +129,12 @@ namespace dotless.Core.Parser.Tree
 
         public double ToNumber(double max)
         {
-            return Unit == "%" ? Value*max/100d : Value;
+            return Unit == "%" ? Value * max / 100d : Value;
         }
 
         public static Number operator -(Number n)
         {
             return new Number(-n.Value, n.Unit);
-        }
-
-        public int CompareTo(object obj)
-        {
-            Number n = obj as Number;
-
-            if (n)
-            {
-                if (n.Value > Value)
-                {
-                    return -1;
-                }
-                else if (n.Value < Value)
-                {
-                    return 1;
-                }
-                else
-                {
-                    return 0;
-                }
-            }
-
-            return -1;
         }
     }
 }

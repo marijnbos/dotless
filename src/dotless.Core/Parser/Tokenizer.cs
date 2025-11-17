@@ -1,38 +1,69 @@
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure.Nodes;
 
 namespace dotless.Core.Parser
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Text.RegularExpressions;
-    using Exceptions;
-    using Infrastructure.Nodes;
-    using Utils;
-
     [DebuggerDisplay("{Remaining}")]
     public class Tokenizer
     {
-        public int Optimization { get; set; }
-
-        private string _input; // LeSS input string
-        private List<Chunk> _chunks; // chunkified input
-        private int _i; // current index in `input`
-        private int _j; // current chunk
-        private int _current; // index of current chunk, in `input`
-        private int _lastCommentStart = -1; // the start of the last collection of comments
-        private int _lastCommentEnd = -1; // the end of the last collection of comments
-        private int _inputLength;
         private readonly string _commentRegEx = @"(//[^\n]*|(/\*(.|[\r\n])*?\*/))";
         private readonly string _quotedRegEx = @"(""((?:[^""\\\r\n]|\\.)*)""|'((?:[^'\\\r\n]|\\.)*)')";
-        private string _fileName;
 
         //Increasing throughput through tracing of Regex
-        private IDictionary<string, Regex> regexCache = new Dictionary<string, Regex>();
+        private readonly IDictionary<string, Regex> regexCache = new Dictionary<string, Regex>();
+        private List<Chunk> _chunks; // chunkified input
+        private int _current; // index of current chunk, in `input`
+        private string _fileName;
+        private int _i; // current index in `input`
+
+        private string _input; // LeSS input string
+        private int _inputLength;
+        private int _j; // current chunk
+        private int _lastCommentEnd = -1; // the end of the last collection of comments
+        private int _lastCommentStart = -1; // the start of the last collection of comments
 
         public Tokenizer(int optimization)
         {
             Optimization = optimization;
+        }
+
+        public int Optimization { get; set; }
+
+        public char PreviousChar
+        {
+            get => _i == 0 ? '\0' : _input[_i - 1];
+        }
+
+        public char CurrentChar
+        {
+            get => _i == _inputLength ? '\0' : _input[_i];
+        }
+
+        public char NextChar
+        {
+            get => _i + 1 == _inputLength ? '\0' : _input[_i + 1];
+        }
+
+        public Location Location
+        {
+            get =>
+                new Location { Index = _i, CurrentChunk = _j, CurrentChunkIndex = _current };
+            set
+            {
+                _i = value.Index;
+                _j = value.CurrentChunk;
+                _current = value.CurrentChunkIndex;
+            }
+        }
+
+        private string Remaining
+        {
+            get => _input.Substring(_i);
         }
 
         public void SetupInput(string input, string fileName)
@@ -48,65 +79,65 @@ namespace dotless.Core.Parser
             // delmited by '\n}' (see rationale above),
             // depending on the level of optimization.
 
-            if(Optimization == 0)
+            if (Optimization == 0)
+            {
                 _chunks.Add(new Chunk(_input));
+            }
             else
             {
                 var skip = new Regex(@"\G(@\{[a-zA-Z0-9_-]+\}|[^\""'{}/\\\(\)]+)");
 
-                var comment = GetRegex(this._commentRegEx, RegexOptions.None);
-                var quotedstring = GetRegex(this._quotedRegEx, RegexOptions.None);
+                var comment = GetRegex(_commentRegEx, RegexOptions.None);
+                var quotedstring = GetRegex(_quotedRegEx, RegexOptions.None);
                 var level = 0;
                 var lastBlock = 0;
                 var inParam = false;
-                
-                int i = 0;
-                while(i < _inputLength)
+
+                var i = 0;
+                while (i < _inputLength)
                 {
                     var match = skip.Match(_input, i);
-                    if(match.Success)
+                    if (match.Success)
                     {
                         Chunk.Append(match.Value, _chunks);
                         i += match.Length;
                         continue;
                     }
-                    
+
                     var c = _input[i];
-                    
-                    if(i < _inputLength - 1 && c == '/')
+
+                    if (i < _inputLength - 1 && c == '/')
                     {
                         var cc = _input[i + 1];
                         if ((!inParam && cc == '/') || cc == '*')
                         {
                             match = comment.Match(_input, i);
-                            if(match.Success)
+                            if (match.Success)
                             {
                                 i += match.Length;
                                 _chunks.Add(new Chunk(match.Value, ChunkType.Comment));
                                 continue;
-                            } else
-                            {
-                                throw new ParsingException("Missing closing comment", GetNodeLocation(i));
                             }
+
+                            throw new ParsingException("Missing closing comment", GetNodeLocation(i));
                         }
                     }
-                    
-                    if(c == '"' || c == '\'')
+
+                    if (c == '"' || c == '\'')
                     {
                         match = quotedstring.Match(_input, i);
-                        if(match.Success)
+                        if (match.Success)
                         {
                             i += match.Length;
                             _chunks.Add(new Chunk(match.Value, ChunkType.QuotedString));
                             continue;
-                        } else
-                        {
-                            throw new ParsingException(string.Format("Missing closing quote ({0})", c), GetNodeLocation(i));
                         }
+
+                        throw new ParsingException(string.Format("Missing closing quote ({0})", c), GetNodeLocation(i));
                     }
-                    
+
                     // we are not in a quoted string or comment - process '{' level
-                    if(!inParam && c == '{')
+                    if (!inParam && c == '{')
                     {
                         level++;
                         lastBlock = i;
@@ -114,30 +145,27 @@ namespace dotless.Core.Parser
                     else if (!inParam && c == '}')
                     {
                         level--;
-                        
-                        if(level < 0)
+
+                        if (level < 0)
                             throw new ParsingException("Unexpected '}'", GetNodeLocation(i));
-                        
+
                         Chunk.Append(c, _chunks, true);
                         i++;
                         continue;
-                    } if (c == '(')
-                    {
+                    }
+
+                    if (c == '(')
                         inParam = true;
-                    }
-                    else if (c == ')')
-                    {
-                        inParam = false;
-                    }
-                    
+                    else if (c == ')') inParam = false;
+
                     Chunk.Append(c, _chunks);
                     i++;
                 }
-                
-                if(level > 0)
+
+                if (level > 0)
                     throw new ParsingException("Missing closing '}'", GetNodeLocation(lastBlock));
 
-                _input =  Chunk.CommitAll(_chunks);
+                _input = Chunk.CommitAll(_chunks);
 
                 _inputLength = _input.Length;
             }
@@ -148,24 +176,19 @@ namespace dotless.Core.Parser
         public string GetComment()
         {
             // if we've hit the end we might still be looking at a valid chunk, so return early
-            if (_i == _inputLength) {
-                return null;
-            }
+            if (_i == _inputLength) return null;
 
             string val;
-            int startI = _i;
-            int endI = 0;
+            var startI = _i;
+            var endI = 0;
 
-            if  (Optimization == 0)
+            if (Optimization == 0)
             {
-                if (this.CurrentChar != '/')
+                if (CurrentChar != '/')
                     return null;
 
-                var comment = this.Match(this._commentRegEx);
-                if (comment == null)
-                {
-                    return null;
-                }
+                var comment = Match(_commentRegEx);
+                if (comment == null) return null;
                 val = comment.Value;
                 endI = startI + comment.Value.Length;
             }
@@ -183,10 +206,7 @@ namespace dotless.Core.Parser
                 }
             }
 
-            if (_lastCommentEnd != startI)
-            {
-                _lastCommentStart = startI;
-            }
+            if (_lastCommentEnd != startI) _lastCommentStart = startI;
 
             _lastCommentEnd = endI;
 
@@ -196,23 +216,24 @@ namespace dotless.Core.Parser
         public string GetQuotedString()
         {
             // if we've hit the end we might still be looking at a valid chunk, so return early
-            if (_i == _inputLength) {
-                return null;
-            }
-            
-            if (Optimization == 0) {
-                if (this.CurrentChar != '"' && this.CurrentChar != '\'')
+            if (_i == _inputLength) return null;
+
+            if (Optimization == 0)
+            {
+                if (CurrentChar != '"' && CurrentChar != '\'')
                     return null;
-                
-                var quotedstring = this.Match(this._quotedRegEx);
+
+                var quotedstring = Match(_quotedRegEx);
                 return quotedstring.Value;
-            } else {
-                if (_chunks[_j].Type == ChunkType.QuotedString) {
-                    string val = _chunks[_j].Value;
-                    Advance(_chunks[_j].Value.Length);
-                    return val;
-                }
             }
+
+            if (_chunks[_j].Type == ChunkType.QuotedString)
+            {
+                var val = _chunks[_j].Value;
+                Advance(_chunks[_j].Value.Length);
+                return val;
+            }
+
             return null;
         }
 
@@ -236,9 +257,7 @@ namespace dotless.Core.Parser
 
         public CharMatchResult Match(char tok)
         {
-            if  (_i == _inputLength || _chunks[_j].Type != ChunkType.Text) {
-                return null;
-            }
+            if (_i == _inputLength || _chunks[_j].Type != ChunkType.Text) return null;
 
             if (_input[_i] == tok)
             {
@@ -260,9 +279,7 @@ namespace dotless.Core.Parser
 
         public RegexMatchResult Match(string tok, bool caseInsensitive)
         {
-            if (_i == _inputLength || _chunks[_j].Type != ChunkType.Text) {
-                return null;
-            }
+            if (_i == _inputLength || _chunks[_j].Type != ChunkType.Text) return null;
 
             var options = RegexOptions.None;
             if (caseInsensitive)
@@ -279,33 +296,27 @@ namespace dotless.Core.Parser
 
             Advance(match.Length);
 
-            return new RegexMatchResult(match) {Location = GetNodeLocation(index)};
+            return new RegexMatchResult(match) { Location = GetNodeLocation(index) };
         }
 
         // Match a string, but include the possibility of matching quoted and comments
         public RegexMatchResult MatchAny(string tok)
         {
-            if (_i == _inputLength) {
-                return null;
-            }
+            if (_i == _inputLength) return null;
 
             var regex = GetRegex(tok, RegexOptions.None);
-            
+
             var match = regex.Match(_input, _i);
-            
+
             if (!match.Success)
                 return null;
 
             Advance(match.Length);
 
             if (_i > _current && _i < _current + _chunks[_j].Value.Length)
-            {
                 //If we absorbed the start of an inline comment then turn it into text so the rest can be absorbed
                 if (_chunks[_j].Type == ChunkType.Comment && _chunks[_j].Value.StartsWith("//"))
-                {
                     _chunks[_j].Type = ChunkType.Text;
-                }
-            }
 
             return new RegexMatchResult(match);
         }
@@ -324,7 +335,7 @@ namespace dotless.Core.Parser
 
             while (true)
             {
-                if(_i == _inputLength)
+                if (_i == _inputLength)
                     break;
 
                 if (_i >= endIndex)
@@ -335,8 +346,8 @@ namespace dotless.Core.Parser
                         endIndex += _chunks[++_j].Value.Length;
                         continue; // allow skipping multiple chunks
                     }
-                    else
-                        break;
+
+                    break;
                 }
 
                 if (!char.IsWhiteSpace(_input[_i]))
@@ -368,13 +379,13 @@ namespace dotless.Core.Parser
 
         public bool PeekAfterComments(char tok)
         {
-            var memo = this.Location;
+            var memo = Location;
 
-            while(GetComment() != null);
+            while (GetComment() != null) ;
 
             var peekSuccess = Peek(tok);
 
-            this.Location = memo;
+            Location = memo;
 
             return peekSuccess;
         }
@@ -389,36 +400,15 @@ namespace dotless.Core.Parser
 
         public char GetPreviousCharIgnoringComments()
         {
-            if  (_i == 0) {
-                return '\0';
-            }
+            if (_i == 0) return '\0';
 
-            if  (_i != _lastCommentEnd) {
-                return PreviousChar;
-            }
+            if (_i != _lastCommentEnd) return PreviousChar;
 
-            int i = _lastCommentStart - 1;
+            var i = _lastCommentStart - 1;
 
-            if  (i < 0) {
-                return '\0';
-            }
+            if (i < 0) return '\0';
 
             return _input[i];
-        }
-
-        public char PreviousChar
-        {
-            get { return _i == 0 ? '\0' : _input[_i - 1]; }
-        }
-
-        public char CurrentChar
-        {
-            get { return _i == _inputLength ? '\0' : _input[_i]; }
-        }
-
-        public char NextChar
-        {
-            get { return _i + 1 == _inputLength ? '\0' : _input[_i + 1]; }
         }
 
         public bool HasCompletedParsing()
@@ -426,33 +416,14 @@ namespace dotless.Core.Parser
             return _i == _inputLength;
         }
 
-        public Location Location
-        {
-            get 
-            {
-                return new Location
-                {
-                    Index = _i,
-                    CurrentChunk = _j,
-                    CurrentChunkIndex = _current
-                };
-            }
-            set
-            {
-                _i = value.Index;
-                _j = value.CurrentChunk;
-                _current = value.CurrentChunkIndex;
-            }
-        }
-
         public NodeLocation GetNodeLocation(int index)
         {
-            return new NodeLocation(index, this._input, this._fileName);
+            return new NodeLocation(index, _input, _fileName);
         }
 
         public NodeLocation GetNodeLocation()
         {
-            return GetNodeLocation(this.Location.Index);
+            return GetNodeLocation(Location.Index);
         }
 
         private enum ChunkType
@@ -465,6 +436,8 @@ namespace dotless.Core.Parser
         private class Chunk
         {
             private StringBuilder _builder;
+
+            private bool _final;
 
             public Chunk(string val)
             {
@@ -488,8 +461,6 @@ namespace dotless.Core.Parser
 
             public string Value { get; set; }
 
-            private bool _final;
-
             public void Append(string str)
             {
                 _builder.Append(str);
@@ -502,59 +473,56 @@ namespace dotless.Core.Parser
 
             private static Chunk ReadyForText(List<Chunk> chunks)
             {
-                Chunk last = chunks.LastOrDefault();
-                if  (last == null || last.Type != ChunkType.Text || last._final == true)
+                var last = chunks.LastOrDefault();
+                if (last == null || last.Type != ChunkType.Text || last._final)
                 {
                     last = new Chunk();
                     chunks.Add(last);
                 }
+
                 return last;
             }
 
             public static void Append(char c, List<Chunk> chunks, bool final)
             {
-                Chunk chunk = ReadyForText(chunks);
+                var chunk = ReadyForText(chunks);
                 chunk.Append(c);
                 chunk._final = final;
             }
 
             public static void Append(char c, List<Chunk> chunks)
             {
-                Chunk chunk = ReadyForText(chunks);
+                var chunk = ReadyForText(chunks);
                 chunk.Append(c);
             }
 
             public static void Append(string s, List<Chunk> chunks)
             {
-                Chunk chunk = ReadyForText(chunks);
+                var chunk = ReadyForText(chunks);
                 chunk.Append(s);
             }
 
             public static string CommitAll(List<Chunk> chunks)
             {
-                StringBuilder all = new StringBuilder();
-                foreach(Chunk chunk in chunks)
+                var all = new StringBuilder();
+                foreach (var chunk in chunks)
                 {
-                    if  (chunk._builder != null)
+                    if (chunk._builder != null)
                     {
-                        string val = chunk._builder.ToString();
+                        var val = chunk._builder.ToString();
                         chunk._builder = null;
                         chunk.Value = val;
                     }
 
                     all.Append(chunk.Value);
                 }
+
                 return all.ToString();
             }
         }
-
-        private string Remaining
-        {
-            get { return _input.Substring(_i); }
-        }
     }
 
-    public class Location 
+    public class Location
     {
         public int Index { get; set; }
         public int CurrentChunk { get; set; }

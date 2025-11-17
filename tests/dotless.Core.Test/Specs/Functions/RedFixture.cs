@@ -1,13 +1,12 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class RedFixture : SpecFixtureBase
     {
         [Test]
         public void TestRedInfo()
         {
-            var redInfo1 = "red(color, number) is not supported by less.js, so this will work but not compile with other less implementations.";
+            var redInfo1 =
+                "red(color, number) is not supported by less.js, so this will work but not compile with other less implementations.";
 
             AssertExpressionLogMessage(redInfo1, "red(#123456, 10)");
         }

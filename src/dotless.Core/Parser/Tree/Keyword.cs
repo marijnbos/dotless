@@ -1,24 +1,31 @@
+﻿using System;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+
 namespace dotless.Core.Parser.Tree
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using System;
-
     public class Keyword : Node, IComparable
     {
-        public string Value { get; set; }
-
         public Keyword(string value)
         {
             Value = value;
         }
 
-        public override Node Evaluate(Env env)
+        public string Value { get; set; }
+
+        public int CompareTo(object obj)
         {
-            return ((Node) Color.GetColorFromKeyword(Value) ?? this).ReducedFrom<Node>(this);
+            if (obj == null) return -1;
+            return obj.ToString().CompareTo(ToString());
         }
 
-        protected override Node CloneCore() {
+        public override Node Evaluate(Env env)
+        {
+            return ((Node)Color.GetColorFromKeyword(Value) ?? this).ReducedFrom<Node>(this);
+        }
+
+        protected override Node CloneCore()
+        {
             return new Keyword(Value);
         }
 
@@ -30,15 +37,6 @@ namespace dotless.Core.Parser.Tree
         public override string ToString()
         {
             return Value;
-        }
-
-        public int CompareTo(object obj)
-        {
-            if (obj == null)
-            {
-                return -1;
-            }
-            return obj.ToString().CompareTo(ToString());
         }
     }
 }

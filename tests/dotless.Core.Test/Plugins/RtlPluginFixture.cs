@@ -1,42 +1,29 @@
+﻿using System.Globalization;
+using System.Threading;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Test.Plugins
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using Core.Parser.Infrastructure;
-    using Core.Parser.Tree;
-    using Core.Plugins;
-    using NUnit.Framework;
-    using System.Globalization;
-    using System.Threading;
-
     public class RtlPluginFixture : SpecFixtureBase
     {
-        public bool OnlyReversePrefixedRules
-        {
-            get;
-            set;
-        }
+        public bool OnlyReversePrefixedRules { get; set; }
 
         public void SetCultureTextDirection(bool isRtl)
         {
             if (isRtl)
-            {
                 Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
-            }
             else
-            {
                 Thread.CurrentThread.CurrentCulture = new CultureInfo("en-GB");
-            }
         }
 
         [SetUp]
         public void Setup()
         {
-            DefaultEnv = () => {
-                Env env = new Env(null);
-                env.AddPlugin(new RtlPlugin() { OnlyReversePrefixedRules = OnlyReversePrefixedRules});
+            DefaultEnv = () =>
+            {
+                var env = new Env(null);
+                env.AddPlugin(new RtlPlugin { OnlyReversePrefixedRules = OnlyReversePrefixedRules });
                 return env;
             };
         }
@@ -385,7 +372,8 @@ namespace dotless.Core.Test.Plugins
         }
 
         [Test]
-        public void PatternMatchingMixinDoesNotCauseException() {
+        public void PatternMatchingMixinDoesNotCauseException()
+        {
             var input = @"
 .theme(""black"") { }
 .theme(""black"");
@@ -397,7 +385,8 @@ namespace dotless.Core.Test.Plugins
         }
 
         [Test]
-        public void DoesNotLoseImportant() {
+        public void DoesNotLoseImportant()
+        {
             var input = @"
 .selector { border-width: 1px 2px 3px 4px !important; }
 ";

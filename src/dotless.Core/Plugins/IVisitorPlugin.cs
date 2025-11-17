@@ -1,13 +1,12 @@
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Plugins
 {
-    using Parser.Tree;
-    using dotless.Core.Parser.Infrastructure;
-
     public interface IVisitorPlugin : IPlugin
     {
-        Root Apply(Root tree);
-
         VisitorPluginType AppliesTo { get; }
+        Root Apply(Root tree);
 
         void OnPreVisiting(Env env);
         void OnPostVisiting(Env env);

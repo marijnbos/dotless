@@ -1,8 +1,7 @@
+using System.Collections.Generic;
+
 namespace dotless.Core.Test.Specs.Functions
 {
-    using System.Collections.Generic;
-    using NUnit.Framework;
-
     public class AlphaFixture : SpecFixtureBase
     {
         [Test]
@@ -28,7 +27,7 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestAlphaOpacityHackWithVariable()
         {
-            var variables = new Dictionary<string, string> {{"opacity", "88"}};
+            var variables = new Dictionary<string, string> { { "opacity", "88" } };
 
             AssertExpression("alpha(opacity=88)", "alpha(Opacity=@opacity)", variables);
         }
@@ -42,7 +41,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestEditAlphaWarning()
         {
-            var alphaWarning = "alpha(color, number) is not supported by less.js, so this will work but not compile with other less implementations." + 
+            var alphaWarning =
+                "alpha(color, number) is not supported by less.js, so this will work but not compile with other less implementations." +
                 " You may want to consider using fadein(color, number) or the opposite fadeout(color, number), which does the same thing and is supported.";
 
             AssertExpressionLogMessage(alphaWarning, "alpha(rgba(0, 0, 0, 0.5), .25)");
@@ -127,7 +127,8 @@ namespace dotless.Core.Test.Specs.Functions
             AssertExpressionError("Expected color in function 'fade-in', found \"foo\"", 8, "fade-in(\"foo\", 10%)");
             AssertExpressionError("Expected number in function 'fade-in', found \"foo\"", 14, "fade-in(#fff, \"foo\")");
             AssertExpressionError("Expected color in function 'fade-out', found \"foo\"", 9, "fade-out(\"foo\", 10%)");
-            AssertExpressionError("Expected number in function 'fade-out', found \"foo\"", 15, "fade-out(#fff, \"foo\")");
+            AssertExpressionError("Expected number in function 'fade-out', found \"foo\"", 15,
+                "fade-out(#fff, \"foo\")");
         }
     }
 }

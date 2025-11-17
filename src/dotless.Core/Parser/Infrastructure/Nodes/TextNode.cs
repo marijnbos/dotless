@@ -1,13 +1,21 @@
-using System;
+﻿using System;
+
 namespace dotless.Core.Parser.Infrastructure.Nodes
 {
     public class TextNode : Node, IComparable
     {
-        public string Value { get; set; }
-
         public TextNode(string contents)
         {
             Value = contents;
+        }
+
+        public string Value { get; set; }
+
+        public virtual int CompareTo(object obj)
+        {
+            if (obj == null) return -1;
+
+            return obj.ToString().CompareTo(ToString());
         }
 
         public static TextNode operator &(TextNode n1, TextNode n2)
@@ -20,7 +28,8 @@ namespace dotless.Core.Parser.Infrastructure.Nodes
             return n1 ?? n2;
         }
 
-        protected override Node CloneCore() {
+        protected override Node CloneCore()
+        {
             return new TextNode(Value);
         }
 
@@ -32,16 +41,6 @@ namespace dotless.Core.Parser.Infrastructure.Nodes
         public override string ToString()
         {
             return Value;
-        }
-
-        public virtual int CompareTo(object obj)
-        {
-            if (obj == null)
-            {
-                return -1;
-            }
-
-            return obj.ToString().CompareTo(ToString());
         }
     }
 }

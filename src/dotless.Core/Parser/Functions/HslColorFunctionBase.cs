@@ -1,9 +1,9 @@
+﻿using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public abstract class HslColorFunctionBase : ColorFunctionBase
     {
         protected override Node Eval(Color color)

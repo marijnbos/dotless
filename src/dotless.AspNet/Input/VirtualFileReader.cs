@@ -1,8 +1,8 @@
+using System.IO;
+using System.Web.Hosting;
+
 namespace dotless.Core.Input
 {
-    using System.IO;
-    using System.Web.Hosting;
-
     public class VirtualFileReader : IFileReader
     {
         public byte[] GetBinaryFileContents(string fileName)
@@ -33,6 +33,9 @@ namespace dotless.Core.Input
             return virtualPathProvider.FileExists(fileName);
         }
 
-        public bool UseCacheDependencies { get { return false; } }
+        public bool UseCacheDependencies
+        {
+            get => false;
+        }
     }
 }

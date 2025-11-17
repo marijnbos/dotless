@@ -1,10 +1,8 @@
+using System.Collections.Generic;
+using dotless.Core.Importers;
+
 namespace dotless.Core.Test.Specs
 {
-    using System.Collections.Generic;
-    using Core.Importers;
-    using Core.Parser;
-    using NUnit.Framework;
-
     public class LineNumbersFixture : SpecFixtureBase
     {
         protected Dictionary<string, string> Imports { get; set; }
@@ -14,17 +12,17 @@ namespace dotless.Core.Test.Specs
         {
             var baseEnv = DefaultEnv;
             DefaultEnv = () =>
-                {
-                    var env = baseEnv();
-                    env.Debug = true;
-                    env.Compress = false;
-                    return env;
-                };
+            {
+                var env = baseEnv();
+                env.Debug = true;
+                env.Compress = false;
+                return env;
+            };
 
             Imports = new Dictionary<string, string>();
             DefaultImporter = () => new Importer(new DictionaryReader(Imports));
 
-            DefaultParser = () => new Parser(Optimisation, DefaultStylizer(), DefaultImporter(), true);
+            DefaultParser = () => new Parser.Parser(Optimisation, DefaultStylizer(), DefaultImporter(), true);
         }
 
         [Test]
@@ -44,7 +42,7 @@ namespace dotless.Core.Test.Specs
 }
 ";
 
-            var expected= @"
+            var expected = @"
 /* test.less:L1 */
 .first {
   color: red;
@@ -97,7 +95,7 @@ namespace dotless.Core.Test.Specs
 }
 ";
 
-            var expected= @"
+            var expected = @"
 /* test.less:L9 */
 .test {
   color: red;

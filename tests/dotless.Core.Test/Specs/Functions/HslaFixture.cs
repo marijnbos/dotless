@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class HslaFixture : SpecFixtureBase
     {
         [Test]

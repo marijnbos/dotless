@@ -1,15 +1,15 @@
+using System;
+using System.Collections;
+using System.Drawing;
+using System.IO;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Functions;
+
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-    using System;
-    using System.Drawing;
-    using System.IO;
-    using System.Text.RegularExpressions;
-    using Core.Exceptions;
-    using Core.Parser.Functions;
-    using System.Collections;
-    using System.Reflection;
-    using Color = Core.Parser.Tree.Color;
+    using Color = Parser.Tree.Color;
     using DrawingColor = System.Drawing.Color;
 
     public class GradientImageFixture : SpecFixtureBase
@@ -46,7 +46,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestGradientInfo()
         {
-            const string info1 = "gradientImage(color, color[, position]) is not supported by less.js, so this will work but not compile with other less implementations.";
+            const string info1 =
+                "gradientImage(color, color[, position]) is not supported by less.js, so this will work but not compile with other less implementations.";
 
             AssertExpressionLogMessage(info1, "gradientImage(#f00, #00f)");
         }
@@ -56,14 +57,20 @@ namespace dotless.Core.Test.Specs.Functions
         {
             // no position specified - default is used
             using (var img = EvaluateImage("gradientImage(#f00, #0f0, #00f)"))
+            {
                 Assert.Equals(GradientImageFunction.DEFAULT_COLOR_OFFSET * 2 + 1, img.Height);
+            }
 
             // no position for 3rd color - previous offset is used
             using (var img = EvaluateImage("gradientImage(#f00, #0f0, 10, #00f)"))
+            {
                 Assert.Equals(21, img.Height);
+            }
 
             using (var img = EvaluateImage("gradientImage(#f00, #0f0, 10, #00f, 39)"))
+            {
                 Assert.Equals(40, img.Height);
+            }
         }
 
         [Test]
@@ -103,7 +110,9 @@ namespace dotless.Core.Test.Specs.Functions
         {
             var base64 = _catchImageData.Match(EvaluateExpression(def)).Groups[1].Value;
             using (var ms = new MemoryStream(Convert.FromBase64String(base64)))
+            {
                 return (Bitmap)Image.FromStream(ms);
+            }
         }
     }
 }

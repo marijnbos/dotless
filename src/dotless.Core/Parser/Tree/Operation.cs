@@ -1,17 +1,13 @@
+﻿using System;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using System;
-    using Exceptions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Plugins;
-
     public class Operation : Node
     {
-        public Node First { get; set; }
-        public Node Second { get; set; }
-        public string Operator { get; set; }
-
         public Operation(string op, Node first, Node second)
         {
             First = first;
@@ -19,7 +15,12 @@ namespace dotless.Core.Parser.Tree
             Operator = op.Trim();
         }
 
-        protected override Node CloneCore() {
+        public Node First { get; set; }
+        public Node Second { get; set; }
+        public string Operator { get; set; }
+
+        protected override Node CloneCore()
+        {
             return new Operation(Operator, First.Clone(), Second.Clone());
         }
 
@@ -37,7 +38,9 @@ namespace dotless.Core.Parser.Tree
                     a = temp;
                 }
                 else
+                {
                     throw new ParsingException("Can't substract or divide a color from a number", Location);
+                }
             }
 
             try
@@ -46,7 +49,9 @@ namespace dotless.Core.Parser.Tree
                 if (operable != null)
                     return operable.Operate(this, b).ReducedFrom<Node>(this);
 
-                throw new ParsingException(string.Format("Cannot apply operator {0} to the left hand side: {1}", Operator, a.ToCSS(env)), Location);
+                throw new ParsingException(
+                    string.Format("Cannot apply operator {0} to the left hand side: {1}", Operator, a.ToCSS(env)),
+                    Location);
             }
             catch (DivideByZeroException e)
             {
@@ -60,7 +65,7 @@ namespace dotless.Core.Parser.Tree
 
         public static double Operate(string op, double first, double second)
         {
-            if(op == "/" && second == 0)
+            if (op == "/" && second == 0)
                 throw new DivideByZeroException();
 
             switch (op)

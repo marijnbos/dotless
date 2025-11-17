@@ -1,11 +1,10 @@
+using System.Collections.Generic;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Test.Plugins
 {
-    using System.Collections.Generic;
-    using Core.Parser.Infrastructure;
-    using Core.Parser.Tree;
-    using Core.Plugins;
-    using NUnit.Framework;
-
     public class ColorSpinPluginFixture : SpecFixtureBase
     {
         protected List<Color> Colors;
@@ -15,8 +14,9 @@ namespace dotless.Core.Test.Plugins
         [SetUp]
         public void Setup()
         {
-            DefaultEnv = () => {
-                Env env = new Env(null);
+            DefaultEnv = () =>
+            {
+                var env = new Env(null);
                 env.AddPlugin(new ColorSpinPlugin(60));
                 return env;
             };
@@ -34,6 +34,5 @@ namespace dotless.Core.Test.Plugins
         {
             AssertExpression("#00c864", "#640000 + #00c800");
         }
-
     }
 }

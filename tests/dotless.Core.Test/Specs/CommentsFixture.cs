@@ -1,13 +1,10 @@
+using System.Text.RegularExpressions;
+using dotless.Core.Exceptions;
 using dotless.Core.Parser.Infrastructure;
 using dotless.Core.Test.Plugins;
 
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-    using dotless.Core.Exceptions;
-    using System.Text.RegularExpressions;
-    using System;
-
     public class CommentsFixture : SpecFixtureBase
     {
         [Test]
@@ -213,7 +210,6 @@ namespace dotless.Core.Test.Specs
         }
 
 
-
         [Test]
         public void BlockCommentAfterMixinCallMissingSemiColon()
         {
@@ -416,11 +412,12 @@ border: solid black;
             AssertLess(input, expected);
         }
 
-        [Test]        
+        [Test]
         public void CheckCommentsAreNotAcceptedAsASelector()
         {
             // Note: https://github.com/dotless/dotless/issues/31
-            var input = @"/* COMMENT *//* COMMENT */, /* COMMENT */,/* COMMENT */ .clb /* COMMENT */ {background-image: url(pickture.asp);}";
+            var input =
+                @"/* COMMENT *//* COMMENT */, /* COMMENT */,/* COMMENT */ .clb /* COMMENT */ {background-image: url(pickture.asp);}";
 
             Assert.Throws<ParserException>(() => AssertLessUnchanged(input));
         }
@@ -429,7 +426,8 @@ border: solid black;
         public void CheckCommentsAreAcceptedBetweenSelectors()
         {
             // Note: https://github.com/dotless/dotless/issues/31
-            var input = @"/* COMMENT */body/* COMMENT */,/* COMMENT */ .clb /* COMMENT */ {background-image: url(pickture.asp);}";
+            var input =
+                @"/* COMMENT */body/* COMMENT */,/* COMMENT */ .clb /* COMMENT */ {background-image: url(pickture.asp);}";
 
             var expected = @"/* COMMENT */
 
@@ -445,7 +443,8 @@ body/* COMMENT */,
         public void CheckCommentsAreAcceptedWhereWhitespaceIsAllowed()
         {
             // Note: https://github.com/dotless/dotless/issues/31
-            var input = @"/* COMMENT */body/* COMMENT */, /* COMMENT */.cls/* COMMENT */ .cla,/* COMMENT */ .clb /* COMMENT */ {background-image: url(pickture.asp);}";
+            var input =
+                @"/* COMMENT */body/* COMMENT */, /* COMMENT */.cls/* COMMENT */ .cla,/* COMMENT */ .clb /* COMMENT */ {background-image: url(pickture.asp);}";
 
             var expected = @"/* COMMENT */
 
@@ -499,7 +498,8 @@ body/* COMMENT */,
         [Test]
         public void CommentBeforeAndAfterMixinDefinition()
         {
-            var input = @"/* COMMENT */.clb(/* COMMENT */@a/* COMMENT */,/* COMMENT */@b)/* COMMENT */ { font-size: @a; }
+            var input =
+                @"/* COMMENT */.clb(/* COMMENT */@a/* COMMENT */,/* COMMENT */@b)/* COMMENT */ { font-size: @a; }
 .cla { .clb(10, 10); }";
 
             var expected = @"/* COMMENT */
@@ -513,7 +513,8 @@ body/* COMMENT */,
         [Test]
         public void CommentBeforeAndAfterMixinDefinitionWithDefaultArgs()
         {
-            var input = @"/* COMMENT */.clb(/* COMMENT */@a/* COMMENT */:/* COMMENT */10/* COMMENT */,/* COMMENT */@b/* COMMENT */:/* COMMENT */7px/* COMMENT */)/* COMMENT */ { font-size: @a; }
+            var input =
+                @"/* COMMENT */.clb(/* COMMENT */@a/* COMMENT */:/* COMMENT */10/* COMMENT */,/* COMMENT */@b/* COMMENT */:/* COMMENT */7px/* COMMENT */)/* COMMENT */ { font-size: @a; }
 .cla { .clb(10, 10); }";
 
             var expected = @"/* COMMENT */
@@ -621,7 +622,8 @@ body/* COMMENT */,
             AssertLess(input, expected);
         }
 
-        [Test, Ignore("Unsupported - Requires an attribute node")]
+        [Test]
+        [Ignore("Unsupported - Requires an attribute node")]
         public void CommentsInSelectorAttributes()
         {
             var input = @"p/*CO2*/[/*CO3*/type=""checkbox""/*CO5*/]/*CO6*/[/*CO7*/type/*CO8*/] { font-size: 10px; }";
@@ -641,11 +643,11 @@ body/* COMMENT */,
             AssertExpression(expected, input);
         }
 
-        private void AssertExpressionWithAndWithoutComments(string expected, string input) 
+        private void AssertExpressionWithAndWithoutComments(string expected, string input)
         {
-            Regex removeComments = new Regex(@"(//[^\n]*|(/\*(.|[\r\n])*?\*/))");
-            string inputNC = removeComments.Replace(input, "");
-            string expectedNC = removeComments.Replace(expected, "");
+            var removeComments = new Regex(@"(//[^\n]*|(/\*(.|[\r\n])*?\*/))");
+            var inputNC = removeComments.Replace(input, "");
+            var expectedNC = removeComments.Replace(expected, "");
 
             AssertExpression(expectedNC, inputNC);
             AssertExpression(expected, input);
@@ -655,8 +657,10 @@ body/* COMMENT */,
         public void CommentsInExpression1Paren()
         {
             // drops some comments, but this is better than throwing an exception
-            var input = @"/*A*/(/*B*/12/*C*/+/*D*/(/*E*/7/*F*/-/*G*/(/*H*/8px/*I*/*/*J*/(/*K*/9/*L*/-/*M*/3/*N*/)/*O*/)/*P*/)/*Q*/)/*R*/";
-            var expected = @"/*A*/-29px/*B*//*C*//*D*//*E*//*F*//*G*//*H*//*I*//*J*//*K*//*L*//*M*//*N*//*O*//*P*//*Q*//*R*/";
+            var input =
+                @"/*A*/(/*B*/12/*C*/+/*D*/(/*E*/7/*F*/-/*G*/(/*H*/8px/*I*/*/*J*/(/*K*/9/*L*/-/*M*/3/*N*/)/*O*/)/*P*/)/*Q*/)/*R*/";
+            var expected =
+                @"/*A*/-29px/*B*//*C*//*D*//*E*//*F*//*G*//*H*//*I*//*J*//*K*//*L*//*M*//*N*//*O*//*P*//*Q*//*R*/";
 
             AssertExpressionWithAndWithoutComments(expected, input);
         }
@@ -702,7 +706,8 @@ body/* COMMENT */,
         {
             var input = @"/*! don't remove me */";
 
-            DefaultEnv = () => {
+            DefaultEnv = () =>
+            {
                 var env = new Env();
                 env.AddPlugin(new PassThroughAfterPlugin());
                 env.AddPlugin(new PassThroughBeforePlugin());

@@ -1,12 +1,10 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
 namespace dotless.Core.Utils
 {
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using Parser.Infrastructure;
-    using Parser.Infrastructure.Nodes;
-    using System;
-
     public static class StringExtensions
     {
         public static string JoinStrings(this IEnumerable<string> source, string separator)
@@ -18,31 +16,29 @@ namespace dotless.Core.Utils
         {
             if (!source.Any())
                 return "";
-  
+
             var path = source.Aggregate("", Path.Combine);
 
             return CanonicalizePath(path, currentDirectory);
         }
 
         /// <summary>
-        /// Splits the given path into segments and resolves any parent path references
-        /// it can (eg. "foo/../bar" becomes "bar" whereas "../foo" is left as-is).
+        ///     Splits the given path into segments and resolves any parent path references
+        ///     it can (eg. "foo/../bar" becomes "bar" whereas "../foo" is left as-is).
         /// </summary>
         private static string CanonicalizePath(string path, string currentDirectory)
         {
             var pathStack = new Stack<string>();
 
             // Split assuming we might get any combination of backward and forward slashes
-            string[] segments = path.Split('\\', '/');
-            foreach (string segment in segments)
-            {
+            var segments = path.Split('\\', '/');
+            foreach (var segment in segments)
                 // If the parent reference is the first one on the stack, do nothing 
                 // (because there's nothing we can do, and removing it would break the path)
                 if (segment.Equals("..") && pathStack.Count > 0 && pathStack.Peek() != "..")
                     pathStack.Pop();
                 else
                     pathStack.Push(segment);
-            }
 
             IEnumerable<string> pathList = pathStack.Reverse().ToList();
 
@@ -71,21 +67,16 @@ namespace dotless.Core.Utils
                 int numberOfMatchingParents = 0, i = numberOfParents;
 
                 foreach (var currentPathSegment in currentPathList)
-                {
-                    if (i < pathList.Count() && string.Equals(currentPathSegment, pathList.ElementAt(i++), StringComparison.InvariantCultureIgnoreCase))
-                    {
+                    if (i < pathList.Count() && string.Equals(currentPathSegment, pathList.ElementAt(i++),
+                            StringComparison.InvariantCultureIgnoreCase))
                         numberOfMatchingParents++;
-                    }
                     else
-                    {
                         // once a higher up element of the path doesn't match it is invalid to look any deeper
                         break;
-                    }
-                }
 
                 // skip out the ../ that match directories we are already in
                 pathList = pathList.Take(numberOfParents - numberOfMatchingParents)
-                    .Concat(pathList.Skip((numberOfParents - numberOfMatchingParents) + (numberOfMatchingParents*2)));
+                    .Concat(pathList.Skip(numberOfParents - numberOfMatchingParents + numberOfMatchingParents * 2));
             }
 
             // Recombine the path segments. Note that there is a difference between doing this

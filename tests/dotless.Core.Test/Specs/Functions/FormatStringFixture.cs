@@ -1,14 +1,15 @@
+using System.Collections.Generic;
+using dotless.Core.Exceptions;
+
 namespace dotless.Core.Test.Specs.Functions
 {
-    using System.Collections.Generic;
-    using NUnit.Framework;
-
     public class FormatStringFixture : SpecFixtureBase
     {
         [Test]
         public void TestFormatStringInfo()
         {
-            var info1 = "formatstring(string, args...) is not supported by less.js, so this will work but not compile with other less implementations." +
+            var info1 =
+                "formatstring(string, args...) is not supported by less.js, so this will work but not compile with other less implementations." +
                 @" You may want to consider using string interpolation (""@{variable}"") which does the same thing and is supported.";
 
             AssertExpressionLogMessage(info1, "formatstring('abc')");
@@ -38,13 +39,13 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void ExceptionOnMissingArguments1()
         {
-            Assert.Throws<dotless.Core.Exceptions.ParserException>(() => AssertExpression("abc", "formatstring('abc{0}')"));
+            Assert.Throws<ParserException>(() => AssertExpression("abc", "formatstring('abc{0}')"));
         }
 
         [Test]
         public void ExceptionOnMissingArguments2()
         {
-            Assert.Throws<dotless.Core.Exceptions.ParserException>(() => AssertExpression("abc", "formatstring('{2}abc')"));
+            Assert.Throws<ParserException>(() => AssertExpression("abc", "formatstring('{2}abc')"));
         }
 
         [Test]
@@ -58,7 +59,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void FormattingWithVariables()
         {
-            var variables = new Dictionary<string, string> { { "x", "'def'" }, { "y", "'ghi'" }, { "z", @"'\'jkl\''" } };
+            var variables =
+                new Dictionary<string, string> { { "x", "'def'" }, { "y", "'ghi'" }, { "z", @"'\'jkl\''" } };
 
             AssertExpression("abc def ghi", "formatstring('abc {0} {1}', @x, @y)", variables);
             AssertExpression("abc def ghi 'jkl'", "formatstring('abc {0} {1} {2}', @x, @y, @z)", variables);

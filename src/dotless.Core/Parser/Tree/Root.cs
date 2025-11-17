@@ -1,30 +1,29 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+using dotless.Core.Utils;
 
 namespace dotless.Core.Parser.Tree
 {
-    using System;
-    using System.Linq;
-    using Exceptions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Plugins;
-    using dotless.Core.Utils;
-
     public class Root : Ruleset
     {
-        public Func<ParsingException, ParserException> Error { get; set; }
-
-        public Root(NodeList rules, Func<ParsingException, ParserException> error) 
+        public Root(NodeList rules, Func<ParsingException, ParserException> error)
             : this(rules, error, null)
         {
         }
 
-        protected Root(NodeList rules, Func<ParsingException, ParserException> error, Ruleset master) 
+        protected Root(NodeList rules, Func<ParsingException, ParserException> error, Ruleset master)
             : base(new NodeList<Selector>(), rules, master)
         {
             Error = error;
             IsRoot = true;
         }
+
+        public Func<ParsingException, ParserException> Error { get; set; }
 
         public override void AppendCSS(Env env)
         {
@@ -33,8 +32,8 @@ namespace dotless.Core.Parser.Tree
                 if (Rules == null || !Rules.Any())
                     return;
 
-                var evaluated = (Root) Evaluate(env);
-                evaluated.Rules.InsertRange(0, evaluated.CollectImports().Cast<Node>());
+                var evaluated = (Root)Evaluate(env);
+                evaluated.Rules.InsertRange(0, evaluated.CollectImports());
                 evaluated.AppendCSS(env, new Context());
             }
             catch (ParsingException e)
@@ -45,14 +44,13 @@ namespace dotless.Core.Parser.Tree
 
 
         /// <summary>
-        /// Gather the import statements from this instance, remove them from the list of rules and return them.
-        /// Used for hoisting imports to the top of the file.
+        ///     Gather the import statements from this instance, remove them from the list of rules and return them.
+        ///     Used for hoisting imports to the top of the file.
         /// </summary>
-        private IList<Import> CollectImports() {
+        private IList<Import> CollectImports()
+        {
             var imports = Rules.OfType<Import>().ToList();
-            foreach (var import in imports) {
-                Rules.Remove(import);
-            }
+            foreach (var import in imports) Rules.Remove(import);
             return imports;
         }
 
@@ -60,27 +58,27 @@ namespace dotless.Core.Parser.Tree
         {
             return env.VisitorPlugins
                 .Where(p => p.AppliesTo == pluginType)
-                .Aggregate(node, (current, plugin) => 
+                .Aggregate(node, (current, plugin) =>
                 {
                     try
                     {
                         plugin.OnPreVisiting(env);
-                        Root r = plugin.Apply(current);
+                        var r = plugin.Apply(current);
                         plugin.OnPostVisiting(env);
                         return r;
                     }
                     catch (Exception ex)
                     {
-                        string message = string.Format("Plugin '{0}' failed during visiting with error '{1}'", plugin.GetName(), ex.Message);
+                        var message = string.Format("Plugin '{0}' failed during visiting with error '{1}'",
+                            plugin.GetName(), ex.Message);
                         throw new ParserException(message, ex);
                     }
                 });
-
         }
 
         public override Node Evaluate(Env env)
         {
-            if(Evaluated) return this;
+            if (Evaluated) return this;
 
             try
             {

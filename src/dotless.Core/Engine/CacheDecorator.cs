@@ -1,21 +1,21 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using dotless.Core.Cache;
+using dotless.Core.Loggers;
+
 namespace dotless.Core
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Security.Cryptography;
-    using System.Text;
-    using Cache;
-    using Loggers;
-
     public class CacheDecorator : ILessEngine
     {
-        public readonly ILessEngine Underlying;
         public readonly ICache Cache;
-        public ILogger Logger { get; set; }
+        public readonly ILessEngine Underlying;
 
         public CacheDecorator(ILessEngine underlying, ICache cache) : this(underlying, cache, NullLogger.Instance)
-        {}
+        {
+        }
 
         public CacheDecorator(ILessEngine underlying, ICache cache, ILogger logger)
         {
@@ -24,6 +24,8 @@ namespace dotless.Core
             Logger = logger;
         }
 
+        public ILogger Logger { get; set; }
+
         public string TransformToCss(string source, string fileName)
         {
             //Compute Cache Key
@@ -31,24 +33,18 @@ namespace dotless.Core
             var cacheKey = fileName + hash;
             if (!Cache.Exists(cacheKey))
             {
-                Logger.Debug(String.Format("Inserting cache entry for {0}", cacheKey));
+                Logger.Debug(string.Format("Inserting cache entry for {0}", cacheKey));
 
                 var css = Underlying.TransformToCss(source, fileName);
                 var dependancies = new[] { fileName }.Concat(GetImports());
-                
+
                 Cache.Insert(cacheKey, dependancies, css);
-                
+
                 return css;
             }
-            Logger.Debug(String.Format("Retrieving cache entry {0}", cacheKey));
-            return Cache.Retrieve(cacheKey);
-        }
 
-        private string ComputeContentHash(string source)
-        {
-            SHA1 sha1 = SHA1.Create();
-            byte[] computeHash = sha1.ComputeHash(Encoding.Default.GetBytes(source));
-            return Convert.ToBase64String(computeHash);
+            Logger.Debug(string.Format("Retrieving cache entry {0}", cacheKey));
+            return Cache.Retrieve(cacheKey);
         }
 
         public IEnumerable<string> GetImports()
@@ -63,16 +59,20 @@ namespace dotless.Core
 
         public bool LastTransformationSuccessful
         {
-            get
-            {
-                return Underlying.LastTransformationSuccessful;
-            }
+            get => Underlying.LastTransformationSuccessful;
         }
 
         public string CurrentDirectory
         {
-            get { return Underlying.CurrentDirectory; }
-            set { Underlying.CurrentDirectory = value; }
+            get => Underlying.CurrentDirectory;
+            set => Underlying.CurrentDirectory = value;
+        }
+
+        private string ComputeContentHash(string source)
+        {
+            var sha1 = SHA1.Create();
+            var computeHash = sha1.ComputeHash(Encoding.Default.GetBytes(source));
+            return Convert.ToBase64String(computeHash);
         }
     }
 }

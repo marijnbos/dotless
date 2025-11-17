@@ -2,7 +2,7 @@ using System;
 
 namespace dotless.Core.Abstractions
 {
-    class Clock : IClock
+    internal class Clock : IClock
     {
         public DateTime GetUtcNow()
         {

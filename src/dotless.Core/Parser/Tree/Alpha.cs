@@ -1,16 +1,17 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-
     public class Alpha : Call
     {
-        public Node Value { get; set; }
-
         public Alpha(Node value)
         {
             Value = value;
         }
+
+        public Node Value { get; set; }
 
         public override Node Evaluate(Env env)
         {
@@ -27,9 +28,9 @@ namespace dotless.Core.Parser.Tree
                 .Append(")");
         }
 
-        public override void Accept(Plugins.IVisitor visitor)
+        public override void Accept(IVisitor visitor)
         {
-            Value = VisitAndReplace<Node>(Value, visitor);
+            Value = VisitAndReplace(Value, visitor);
         }
     }
 }

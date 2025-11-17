@@ -4,7 +4,7 @@
 }
 
 .mixina (@style, @width, @color: black) {
-    border: @width @style @color;
+  border: @width @style @color;
 }
 
 .mixiny
@@ -64,9 +64,12 @@ body {
 }
 
 .nested-ruleset (@width: 200px) {
-    width: @width;
-    .column { margin: @width; }
+  width: @width;
+  .column {
+    margin: @width;
+  }
 }
+
 .content {
-    .nested-ruleset(600px);
+  .nested-ruleset(600px);
 }

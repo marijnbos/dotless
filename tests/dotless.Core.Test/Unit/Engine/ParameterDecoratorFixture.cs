@@ -1,14 +1,10 @@
-using dotless.Core.Parser;
+using System.Collections.Generic;
+using System.Linq;
+using dotless.Core.Parameters;
+using Moq;
 
 namespace dotless.Core.Test.Unit.Engine
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using Core;
-    using Core.Parameters;
-    using Moq;
-    using NUnit.Framework;
-
     public class ParameterDecoratorFixture
     {
         protected Mock<ILessEngine> Engine { get; set; }

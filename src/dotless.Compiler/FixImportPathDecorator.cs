@@ -1,10 +1,10 @@
+using System.Collections.Generic;
+using System.Linq;
+using dotless.Core;
+
 namespace dotless.Compiler
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using Core;
-
-    class FixImportPathDecorator : ILessEngine
+    internal class FixImportPathDecorator : ILessEngine
     {
         private readonly ILessEngine underlying;
 
@@ -30,16 +30,13 @@ namespace dotless.Compiler
 
         public bool LastTransformationSuccessful
         {
-            get
-            {
-                return underlying.LastTransformationSuccessful;
-            }
+            get => underlying.LastTransformationSuccessful;
         }
 
         public string CurrentDirectory
         {
-            get { return underlying.CurrentDirectory; }
-            set { underlying.CurrentDirectory = value; }
+            get => underlying.CurrentDirectory;
+            set => underlying.CurrentDirectory = value;
         }
     }
 }

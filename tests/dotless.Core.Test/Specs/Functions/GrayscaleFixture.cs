@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class GrayscaleFixture : SpecFixtureBase
     {
         [Test]
@@ -27,7 +25,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestEditGrayscaleWarning()
         {
-            var alphaWarning = "grayscale(color) is not supported by less.js, so this will work but not compile with other less implementations." +
+            var alphaWarning =
+                "grayscale(color) is not supported by less.js, so this will work but not compile with other less implementations." +
                 " You may want to consider using greyscale(color) which does the same thing and is supported.";
 
             AssertExpressionLogMessage(alphaWarning, "grayscale(#00f)");

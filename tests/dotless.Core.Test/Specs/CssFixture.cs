@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class CssFixture : SpecFixtureBase
     {
         [Test]
@@ -211,7 +209,8 @@ p {
         }
 
         [Test]
-        public void ShorthandsWithVariables() {
+        public void ShorthandsWithVariables()
+        {
             var input = @"
 @fa-font-size-base: 10px;
 @fa-line-height-base: 16px;
@@ -371,7 +370,6 @@ form[data-disabled] {
         [Test]
         public void CheckUrlWithData()
         {
-
             var input = @".help-icon {
   background: url(""data:image/gif;base64,R0lGODlhDAAMAMQAAAAAAP////T4/ujx/ery/UKP7k6W71CX71KY71Sa8Gak8XGr8nWu83ev83qv83ux83yx832y85XA9aHH96rN+KvO+KzO+K3O+LnV+cTc+tDj+9Xm+////wAAAAAAAAAAACH5BAEAABwALAAAAAAMAAwAAAVKIMcRVoMgjUWI3BYVcOxs41tIGqbAEQkvgshkECv9XopAzBQrKASX2KmZyTRRzUYia2lqdkWCrbAwxHqtRxMGoYkIFcbhwKCsOCEAOw=="") center bottom no-repeat;
 }";
@@ -381,7 +379,6 @@ form[data-disabled] {
         [Test]
         public void CheckUrlWithDataContainingQuoted()
         {
-
             var input = @".help-icon {
   background: url('data:image/svg+xml, <svg version=""1.1""><g></g></svg>');
 }";
@@ -391,7 +388,6 @@ form[data-disabled] {
         [Test]
         public void CheckUrlWithDataNotQuoted()
         {
-
             var input = @".help-icon {
   background: #eeeeee url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAABlBMVEX///////9VfPVsAAAACklEQVQImWNgAAAAAgAB9HFkpgAAAABJRU5ErkJggg%3D%3D) repeat-y 13em 0;
 }";

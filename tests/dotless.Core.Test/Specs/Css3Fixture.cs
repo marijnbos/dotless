@@ -1,8 +1,7 @@
+using System.Collections.Generic;
+
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-    using System.Collections.Generic;
-
     public class Css3Fixture : SpecFixtureBase
     {
         [Test]
@@ -442,12 +441,38 @@ a ~ p {
         {
             // see http://dev.w3.org/csswg/css3-values/
 
-            List<string> units = new List<string>() { "em", "ex", "ch", "rem", "vw", "vh", "vmin", "vm", "vmax", "cm", "mm", "%", "in", "pt", "px", "pc", "deg", "grad", "rad", "s", "ms", "fr", "gr", "Hz", "kHz", "dpcm", "dppx" };
-
-            foreach (string unit in units)
+            var units = new List<string>
             {
-                AssertExpression("1" + unit, "2" + unit + " / 2");
-            }
+                "em",
+                "ex",
+                "ch",
+                "rem",
+                "vw",
+                "vh",
+                "vmin",
+                "vm",
+                "vmax",
+                "cm",
+                "mm",
+                "%",
+                "in",
+                "pt",
+                "px",
+                "pc",
+                "deg",
+                "grad",
+                "rad",
+                "s",
+                "ms",
+                "fr",
+                "gr",
+                "Hz",
+                "kHz",
+                "dpcm",
+                "dppx"
+            };
+
+            foreach (var unit in units) AssertExpression("1" + unit, "2" + unit + " / 2");
         }
 
         [Test]
@@ -518,8 +543,9 @@ audio:not([controls]) {
             AssertLessUnchanged("filter: sepia(100%);");
         }
 
-        [Test] public void VariablesInCss3Filters() {
-
+        [Test]
+        public void VariablesInCss3Filters()
+        {
             var input = @"
 @brand-primary: #800080;
 .hover-element.select {
@@ -545,7 +571,8 @@ audio:not([controls]) {
         public void Css3FilterMultipleFunctions()
         {
             AssertLessUnchanged("filter: invert(100%) opacity(50%) saturate(200%);");
-            AssertLess("filter: /* test */ invert(100%) /* test */ opacity(50%) /* test */ saturate(200%);","filter: /* test */invert(100%)/* test */ opacity(50%)/* test */ saturate(200%);");
+            AssertLess("filter: /* test */ invert(100%) /* test */ opacity(50%) /* test */ saturate(200%);",
+                "filter: /* test */invert(100%)/* test */ opacity(50%)/* test */ saturate(200%);");
         }
 
         [Test]
@@ -597,7 +624,8 @@ audio:not([controls]) {
         }
 
         [Test]
-        public void AnimationNameWithUnderscore() {
+        public void AnimationNameWithUnderscore()
+        {
             var input = @"
 .test {
   animation-name: bounce_loadingProgress;

@@ -1,15 +1,14 @@
+using System;
+using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
+using System.Reflection;
+using System.Xml;
+using dotless.Core.Loggers;
+using dotless.Core.Plugins;
 
 namespace dotless.Core.configuration
 {
-    using System;
-    using System.Xml;
-    using Loggers;
-    using Plugins;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Reflection;
-
     public class XmlConfigurationInterpreter
     {
         public DotlessConfiguration Process(XmlNode section)
@@ -19,17 +18,27 @@ namespace dotless.Core.configuration
             dotlessConfiguration.MinifyOutput = GetBoolValue(section, "minifyCss") ?? dotlessConfiguration.MinifyOutput;
             dotlessConfiguration.Debug = GetBoolValue(section, "debug") ?? dotlessConfiguration.Debug;
             dotlessConfiguration.CacheEnabled = GetBoolValue(section, "cache") ?? dotlessConfiguration.CacheEnabled;
-            dotlessConfiguration.HttpExpiryInMinutes = GetIntValue(section, "httpExpiryInMinutes") ?? dotlessConfiguration.HttpExpiryInMinutes;
-            dotlessConfiguration.Optimization = GetIntValue(section, "optimization") ?? dotlessConfiguration.Optimization;
-            dotlessConfiguration.DisableUrlRewriting = GetBoolValue(section, "disableUrlRewriting") ?? dotlessConfiguration.DisableUrlRewriting;
-            dotlessConfiguration.InlineCssFiles = GetBoolValue(section, "inlineCssFiles") ?? dotlessConfiguration.InlineCssFiles;
-            dotlessConfiguration.ImportAllFilesAsLess = GetBoolValue(section, "importAllFilesAsLess") ?? dotlessConfiguration.ImportAllFilesAsLess;
-            dotlessConfiguration.MapPathsToWeb = GetBoolValue(section, "mapPathsToWeb") ?? dotlessConfiguration.MapPathsToWeb;
-            dotlessConfiguration.HandleWebCompression = GetBoolValue(section, "handleWebCompression") ?? dotlessConfiguration.HandleWebCompression;
-            dotlessConfiguration.DisableParameters = GetBoolValue(section, "disableParameters") ?? dotlessConfiguration.DisableParameters;
-            dotlessConfiguration.KeepFirstSpecialComment = GetBoolValue(section, "keepFirstSpecialComment") ?? dotlessConfiguration.KeepFirstSpecialComment;
+            dotlessConfiguration.HttpExpiryInMinutes = GetIntValue(section, "httpExpiryInMinutes") ??
+                                                       dotlessConfiguration.HttpExpiryInMinutes;
+            dotlessConfiguration.Optimization =
+                GetIntValue(section, "optimization") ?? dotlessConfiguration.Optimization;
+            dotlessConfiguration.DisableUrlRewriting = GetBoolValue(section, "disableUrlRewriting") ??
+                                                       dotlessConfiguration.DisableUrlRewriting;
+            dotlessConfiguration.InlineCssFiles =
+                GetBoolValue(section, "inlineCssFiles") ?? dotlessConfiguration.InlineCssFiles;
+            dotlessConfiguration.ImportAllFilesAsLess = GetBoolValue(section, "importAllFilesAsLess") ??
+                                                        dotlessConfiguration.ImportAllFilesAsLess;
+            dotlessConfiguration.MapPathsToWeb =
+                GetBoolValue(section, "mapPathsToWeb") ?? dotlessConfiguration.MapPathsToWeb;
+            dotlessConfiguration.HandleWebCompression = GetBoolValue(section, "handleWebCompression") ??
+                                                        dotlessConfiguration.HandleWebCompression;
+            dotlessConfiguration.DisableParameters =
+                GetBoolValue(section, "disableParameters") ?? dotlessConfiguration.DisableParameters;
+            dotlessConfiguration.KeepFirstSpecialComment = GetBoolValue(section, "keepFirstSpecialComment") ??
+                                                           dotlessConfiguration.KeepFirstSpecialComment;
             dotlessConfiguration.RootPath = GetStringValue(section, "rootPath") ?? dotlessConfiguration.RootPath;
-            dotlessConfiguration.DisableVariableRedefines = GetBoolValue(section, "disableVariableRedefines") ?? dotlessConfiguration.DisableVariableRedefines;
+            dotlessConfiguration.DisableVariableRedefines = GetBoolValue(section, "disableVariableRedefines") ??
+                                                            dotlessConfiguration.DisableVariableRedefines;
             dotlessConfiguration.StrictMath = GetBoolValue(section, "strictMath") ?? dotlessConfiguration.StrictMath;
 
             var logLevel = GetStringValue(section, "log") ?? "default";
@@ -60,16 +69,16 @@ namespace dotless.Core.configuration
 
             var sessionMode = GetStringValue(section, "sessionMode");
             dotlessConfiguration.SessionMode = string.IsNullOrEmpty(sessionMode)
-                                                   ? DotlessSessionStateMode.Disabled
-                                                   : (DotlessSessionStateMode)Enum.Parse(typeof(DotlessSessionStateMode), sessionMode, true);
+                ? DotlessSessionStateMode.Disabled
+                : (DotlessSessionStateMode)Enum.Parse(typeof(DotlessSessionStateMode), sessionMode, true);
 
             dotlessConfiguration.SessionQueryParamName = GetStringValue(section, "sessionQueryParamName")
                                                          ?? DotlessConfiguration.DEFAULT_SESSION_QUERY_PARAM_NAME;
 
-            if (dotlessConfiguration.SessionMode == DotlessSessionStateMode.QueryParam && string.IsNullOrEmpty(dotlessConfiguration.SessionQueryParamName))
-            {
-                throw new ConfigurationErrorsException("The 'sessionQueryParamName' should be not empty when sessionMode is set to 'queryParam'", section);
-            }
+            if (dotlessConfiguration.SessionMode == DotlessSessionStateMode.QueryParam &&
+                string.IsNullOrEmpty(dotlessConfiguration.SessionQueryParamName))
+                throw new ConfigurationErrorsException(
+                    "The 'sessionQueryParamName' should be not empty when sessionMode is set to 'queryParam'", section);
 
             return dotlessConfiguration;
         }
@@ -129,37 +138,32 @@ namespace dotless.Core.configuration
 
         private static IEnumerable<IPluginConfigurator> GetPlugins(XmlNode section)
         {
-            List<IPluginConfigurator> plugins = new List<IPluginConfigurator>();
+            var plugins = new List<IPluginConfigurator>();
             IEnumerable<IPluginConfigurator> dotlessPlugins = null; //lazy initiate incase of no plugins used
-            List<string> assemblies = new List<string>();
+            var assemblies = new List<string>();
 
             foreach (XmlNode node in section.SelectNodes("plugin"))
             {
-                if (dotlessPlugins == null)
-                {
-                    dotlessPlugins = PluginFinder.GetConfigurators(false);
-                }
+                if (dotlessPlugins == null) dotlessPlugins = PluginFinder.GetConfigurators(false);
 
-                string assembly = GetStringValue(node, "assembly");
+                var assembly = GetStringValue(node, "assembly");
 
                 if (assembly != null)
-                {
                     if (!assemblies.Contains(assembly))
                     {
                         dotlessPlugins = dotlessPlugins.Union(PluginFinder.GetConfigurators(Assembly.Load(assembly)));
                         assemblies.Add(assembly);
                     }
-                }
 
-                string name = GetStringValue(node, "name");
+                var name = GetStringValue(node, "name");
                 var plugin = dotlessPlugins.Where(p => p.Name.Equals(name, StringComparison.InvariantCultureIgnoreCase))
                     .FirstOrDefault();
 
                 if (plugin == null)
-                {
                     throw new Exception(
-                        string.Format("Cannot find plugin called {0}. If it is an external plugin, make sure the assembly is referenced.", name));
-                }
+                        string.Format(
+                            "Cannot find plugin called {0}. If it is an external plugin, make sure the assembly is referenced.",
+                            name));
                 var pluginParameters = plugin.GetParameters();
 
                 foreach (XmlNode pluginParameter in node.SelectNodes("pluginParameter"))
@@ -172,10 +176,8 @@ namespace dotless.Core.configuration
                         .FirstOrDefault();
 
                     if (actualParameter == null)
-                    {
                         throw new Exception(
                             string.Format("Cannot find plugin argument {0} in plugin {1}", pluginParameterName, name));
-                    }
 
                     actualParameter.SetValue(pluginParameterValue);
                 }
@@ -183,6 +185,7 @@ namespace dotless.Core.configuration
                 plugin.SetParameterValues(pluginParameters);
                 plugins.Add(plugin);
             }
+
             return plugins;
         }
     }

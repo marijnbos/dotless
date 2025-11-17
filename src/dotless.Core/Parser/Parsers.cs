@@ -1,4 +1,4 @@
-//
+﻿//
 // Here in, the parsing rules/functions
 //
 // The basic structure of the syntax tree generated is as follows:
@@ -30,20 +30,19 @@
 
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
 
 #pragma warning disable 665
 // ReSharper disable RedundantNameQualifier
 
 namespace dotless.Core.Parser
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using Exceptions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-
     public class Parsers
     {
         public INodeProvider NodeProvider { get; set; }
@@ -74,62 +73,57 @@ namespace dotless.Core.Parser
             var root = new NodeList();
 
             GatherComments(parser);
-            while (node = MixinDefinition(parser) || ExtendRule(parser) || Rule(parser) || PullComments() || GuardedRuleset(parser) || Ruleset(parser) ||
+            while (node = MixinDefinition(parser) || ExtendRule(parser) || Rule(parser) || PullComments() ||
+                          GuardedRuleset(parser) || Ruleset(parser) ||
                           MixinCall(parser) || Directive(parser))
             {
                 NodeList comments;
-                if (comments = PullComments())
-                {
-                    root.AddRange(comments);
-                }
+                if (comments = PullComments()) root.AddRange(comments);
 
                 comments = node as NodeList;
                 if (comments)
                 {
-                    foreach (Comment c in comments)
-                    {
-                        c.IsPreSelectorComment = true;
-                    }
+                    foreach (Comment c in comments) c.IsPreSelectorComment = true;
                     root.AddRange(comments);
                 }
                 else
+                {
                     root.Add(node);
+                }
 
                 GatherComments(parser);
             }
+
             return root;
         }
 
         private NodeList CurrentComments { get; set; }
 
         /// <summary>
-        ///  Gathers the comments and put them on the stack
+        ///     Gathers the comments and put them on the stack
         /// </summary>
         private void GatherComments(Parser parser)
         {
             Comment comment;
             while (comment = Comment(parser))
             {
-                if (CurrentComments == null)
-                {
-                    CurrentComments = new NodeList();
-                }
+                if (CurrentComments == null) CurrentComments = new NodeList();
                 CurrentComments.Add(comment);
             }
         }
 
         /// <summary>
-        ///  Collects comments from the stack retrived when gathering comments
+        ///     Collects comments from the stack retrived when gathering comments
         /// </summary>
         private NodeList PullComments()
         {
-            NodeList comments = CurrentComments;
+            var comments = CurrentComments;
             CurrentComments = null;
             return comments;
         }
 
         /// <summary>
-        ///  The equivalent of gathering any more comments and pulling everything on the stack
+        ///     The equivalent of gathering any more comments and pulling everything on the stack
         /// </summary>
         private NodeList GatherAndPullComments(Parser parser)
         {
@@ -137,10 +131,10 @@ namespace dotless.Core.Parser
             return PullComments();
         }
 
-        private Stack<NodeList> CommentsStack = new Stack<NodeList>();
+        private readonly Stack<NodeList> CommentsStack = new Stack<NodeList>();
 
         /// <summary>
-        ///  Pushes comments on to a stack for later use
+        ///     Pushes comments on to a stack for later use
         /// </summary>
         private void PushComments()
         {
@@ -148,7 +142,7 @@ namespace dotless.Core.Parser
         }
 
         /// <summary>
-        ///  Pops the comments stack
+        ///     Pops the comments stack
         /// </summary>
         private void PopComments()
         {
@@ -161,12 +155,9 @@ namespace dotless.Core.Parser
         public Comment Comment(Parser parser)
         {
             var index = parser.Tokenizer.Location.Index;
-            string comment = parser.Tokenizer.GetComment();
+            var comment = parser.Tokenizer.GetComment();
 
-            if (comment != null)
-            {
-                return NodeProvider.Comment(comment, parser.Tokenizer.GetNodeLocation(index));
-            }
+            if (comment != null) return NodeProvider.Comment(comment, parser.Tokenizer.GetNodeLocation(index));
 
             return null;
         }
@@ -191,18 +182,20 @@ namespace dotless.Core.Parser
                 escaped = true;
                 quote = parser.Tokenizer.NextChar;
             }
+
             if (quote != '"' && quote != '\'')
                 return null;
 
             if (escaped)
                 parser.Tokenizer.Match('~');
 
-            string str = parser.Tokenizer.GetQuotedString();
+            var str = parser.Tokenizer.GetQuotedString();
 
             if (str == null)
                 return null;
 
-            return NodeProvider.Quoted(str, str.Substring(1, str.Length - 2), escaped, parser.Tokenizer.GetNodeLocation(index));
+            return NodeProvider.Quoted(str, str.Substring(1, str.Length - 2), escaped,
+                parser.Tokenizer.GetNodeLocation(index));
         }
 
         //
@@ -270,28 +263,24 @@ namespace dotless.Core.Parser
                 if (!parser.Tokenizer.Match(','))
                     break;
             }
+
             return args;
         }
 
         // Assignments are argument entities for calls.
         // They are present in ie filter properties as shown below.
- 	    //
+        //
         //     filter: progid:DXImageTransform.Microsoft.Alpha( *opacity=50* )	
         //
         public Assignment Assignment(Parser parser)
         {
             var key = parser.Tokenizer.Match(@"\w+(?=\s?=)");
 
-            if (!key || !parser.Tokenizer.Match('='))
-            {
-                return null;
-            }
+            if (!key || !parser.Tokenizer.Match('=')) return null;
 
             var value = Entity(parser);
 
-            if (value) {
-                return NodeProvider.Assignment(key.Value, value, key.Location);
-            }
+            if (value) return NodeProvider.Assignment(key.Value, value, key.Location);
 
             return null;
         }
@@ -338,10 +327,7 @@ namespace dotless.Core.Parser
                 value.PostComments = GatherAndPullComments(parser);
             }
 
-            if (!value)
-            {
-                value = parser.Tokenizer.MatchAny(@"[^\)""']*") || new TextNode("");
-            }
+            if (!value) value = parser.Tokenizer.MatchAny(@"[^\)""']*") || new TextNode("");
 
             Expect(parser, ')');
 
@@ -372,12 +358,15 @@ namespace dotless.Core.Parser
         //
         //     [@{foo}="value"]
         //
-        public Variable InterpolatedVariable(Parser parser) {
+        public Variable InterpolatedVariable(Parser parser)
+        {
             RegexMatchResult name;
             var index = parser.Tokenizer.Location.Index;
 
-            if (parser.Tokenizer.CurrentChar == '@' && (name = parser.Tokenizer.Match(@"@\{(?<name>@?[a-zA-Z0-9_-]+)\}")))
-                return NodeProvider.Variable("@" + name.Match.Groups["name"].Value, parser.Tokenizer.GetNodeLocation(index));
+            if (parser.Tokenizer.CurrentChar == '@' &&
+                (name = parser.Tokenizer.Match(@"@\{(?<name>@?[a-zA-Z0-9_-]+)\}")))
+                return NodeProvider.Variable("@" + name.Match.Groups["name"].Value,
+                    parser.Tokenizer.GetNodeLocation(index));
 
             return null;
         }
@@ -399,12 +388,10 @@ namespace dotless.Core.Parser
             return null;
         }
 
-        /// 
         /// A guarded ruleset placed inside another e.g.
         /// 
-        ///    & when (@x = true) {
-        ///    }
-        /// 
+        /// & when (@x = true) {
+        /// }
         public GuardedRuleset GuardedRuleset(Parser parser)
         {
             var selectors = new NodeList<Selector>();
@@ -428,8 +415,9 @@ namespace dotless.Core.Parser
 
                 var condition = Expect(Conditions(parser), "Expected conditions after when (guard)", parser);
                 var rules = Block(parser);
-                
-                return NodeProvider.GuardedRuleset(selectors, rules, condition, parser.Tokenizer.GetNodeLocation(index));
+
+                return NodeProvider.GuardedRuleset(selectors, rules, condition,
+                    parser.Tokenizer.GetNodeLocation(index));
             }
 
             Recall(parser, memo);
@@ -437,9 +425,7 @@ namespace dotless.Core.Parser
             return null;
         }
 
-        /// 
         /// An extend statement placed at the end of a rule
-        /// 
         /// <param name="parser"></param>
         /// <returns></returns>
         public Extend ExtendRule(Parser parser)
@@ -455,10 +441,7 @@ namespace dotless.Core.Parser
                 Selector s;
                 while (s = Selector(parser))
                 {
-                    if (s.Elements.Count == 1 && s.Elements.First().Value == null)
-                    {
-                        continue;
-                    }
+                    if (s.Elements.Count == 1 && s.Elements.First().Value == null) continue;
 
                     if (s.Elements.Count > 1 && s.Elements.Last().Value == "all")
                     {
@@ -469,30 +452,21 @@ namespace dotless.Core.Parser
                     {
                         exact.Add(s);
                     }
-                    
-                    if (!parser.Tokenizer.Match(','))
-                    {
-                        break;
-                    }
+
+                    if (!parser.Tokenizer.Match(',')) break;
                 }
 
                 if (!parser.Tokenizer.Match(')'))
-                {
-                    throw new ParsingException(@"Extend rule not correctly terminated",parser.Tokenizer.GetNodeLocation(index));
-                }
+                    throw new ParsingException(@"Extend rule not correctly terminated",
+                        parser.Tokenizer.GetNodeLocation(index));
 
-                if (extendKeyword.Match.Value[0] == '&')
-                {
-                    parser.Tokenizer.Match(';');
-                }
+                if (extendKeyword.Match.Value[0] == '&') parser.Tokenizer.Match(';');
 
-                if (partial.Count == 0 && exact.Count == 0)
-                {
-                    return null;
-                }
+                if (partial.Count == 0 && exact.Count == 0) return null;
 
-                return NodeProvider.Extend(exact,partial, parser.Tokenizer.GetNodeLocation(index));
+                return NodeProvider.Extend(exact, partial, parser.Tokenizer.GetNodeLocation(index));
             }
+
             return null;
         }
 
@@ -522,14 +496,16 @@ namespace dotless.Core.Parser
         //     0.5em 95%
         //
         public Number Dimension(Parser parser)
-        { 
+        {
             var c = parser.Tokenizer.CurrentChar;
             if (!(char.IsNumber(c) || c == '.' || c == '-' || c == '+'))
                 return null;
 
             var index = parser.Tokenizer.Location.Index;
 
-            var value = parser.Tokenizer.Match(@"([+-]?[0-9]*\.?[0-9]+)(px|%|em|pc|ex|in|deg|s|ms|pt|cm|mm|ch|rem|vw|vh|vmin|vm(ax)?|grad|rad|fr|gr|Hz|kHz|dpi|dpcm|dppx)?", true);
+            var value = parser.Tokenizer.Match(
+                @"([+-]?[0-9]*\.?[0-9]+)(px|%|em|pc|ex|in|deg|s|ms|pt|cm|mm|ch|rem|vw|vh|vmin|vm(ax)?|grad|rad|fr|gr|Hz|kHz|dpi|dpcm|dppx)?",
+                true);
 
             if (value)
                 return NodeProvider.Number(value[1], value[2], parser.Tokenizer.GetNodeLocation(index));
@@ -551,10 +527,7 @@ namespace dotless.Core.Parser
 
             var script = parser.Tokenizer.MatchAny(@"`[^`]*`");
 
-            if (!script)
-            {
-                return null;
-            }
+            if (!script) return null;
 
             return NodeProvider.Script(script.Value, parser.Tokenizer.GetNodeLocation(index));
         }
@@ -616,20 +589,24 @@ namespace dotless.Core.Parser
         {
             var elements = new NodeList<Element>();
             var index = parser.Tokenizer.Location.Index;
-            bool important = false;
+            var important = false;
 
             RegexMatchResult e;
             Combinator c = null;
 
             PushComments();
 
-            for (var i = parser.Tokenizer.Location.Index; e = parser.Tokenizer.Match(@"[#.][a-zA-Z0-9_-]+"); i = parser.Tokenizer.Location.Index)
+            for (var i = parser.Tokenizer.Location.Index;
+                 e = parser.Tokenizer.Match(@"[#.][a-zA-Z0-9_-]+");
+                 i = parser.Tokenizer.Location.Index)
             {
                 elements.Add(NodeProvider.Element(c, e, parser.Tokenizer.GetNodeLocation(index)));
 
                 i = parser.Tokenizer.Location.Index;
                 var match = parser.Tokenizer.Match('>');
-                c = match != null ? NodeProvider.Combinator(match.Value, parser.Tokenizer.GetNodeLocation(index)) : null;
+                c = match != null
+                    ? NodeProvider.Combinator(match.Value, parser.Tokenizer.GetNodeLocation(index))
+                    : null;
             }
 
             if (elements.Count == 0)
@@ -639,14 +616,16 @@ namespace dotless.Core.Parser
             }
 
             var args = new List<NamedArgument>();
-            if (parser.Tokenizer.Peek('(')) {
+            if (parser.Tokenizer.Peek('('))
+            {
                 var location = Remember(parser);
-                const string balancedParenthesesRegex = @"\([^()]*(?>(?>(?'open'\()[^()]*)*(?>(?'-open'\))[^()]*)*)+(?(open)(?!))\)";
+                const string balancedParenthesesRegex =
+                    @"\([^()]*(?>(?>(?'open'\()[^()]*)*(?>(?'-open'\))[^()]*)*)+(?(open)(?!))\)";
 
                 var argumentList = parser.Tokenizer.Match(balancedParenthesesRegex);
-                bool argumentListIsSemicolonSeparated = argumentList != null && argumentList.Value.Contains(';');
+                var argumentListIsSemicolonSeparated = argumentList != null && argumentList.Value.Contains(';');
 
-                char expectedSeparator = argumentListIsSemicolonSeparated ? ';' : ',';
+                var expectedSeparator = argumentListIsSemicolonSeparated ? ';' : ',';
 
                 Recall(parser, location);
                 parser.Tokenizer.Match('(');
@@ -658,35 +637,32 @@ namespace dotless.Core.Parser
                     string name = null;
 
                     if (arg.Value.Count == 1 && arg.Value[0] is Variable)
-                    {
                         if (parser.Tokenizer.Match(':'))
                         {
                             value = Expect(Expression(parser), "expected value", parser);
                             name = (arg.Value[0] as Variable).Name;
                         }
-                    }
 
                     args.Add(new NamedArgument { Name = name, Value = value });
 
                     if (!parser.Tokenizer.Match(expectedSeparator))
                         break;
                 }
+
                 Expect(parser, ')');
             }
 
             GatherComments(parser);
 
-            if (!string.IsNullOrEmpty(Important(parser)))
-            {
-                important = true;
-            }
+            if (!string.IsNullOrEmpty(Important(parser))) important = true;
 
             // if elements then we've picked up chars so don't need to worry about remembering
             var postComments = GatherAndPullComments(parser);
 
             if (End(parser))
             {
-                var mixinCall = NodeProvider.MixinCall(elements, args, important, parser.Tokenizer.GetNodeLocation(index));
+                var mixinCall =
+                    NodeProvider.MixinCall(elements, args, important, parser.Tokenizer.GetNodeLocation(index));
                 mixinCall.PostComments = postComments;
                 PopComments();
                 return mixinCall;
@@ -740,7 +716,7 @@ namespace dotless.Core.Parser
             GatherAndPullComments(parser); // no store as mixin definition not output
 
             var name = match[1];
-            bool variadic = false;
+            var variadic = false;
             var parameters = new NodeList<Rule>();
             RegexMatchResult param = null;
             Node param2 = null;
@@ -773,26 +749,28 @@ namespace dotless.Core.Parser
                         break;
                     }
                     else
+                    {
                         parameters.Add(NodeProvider.Rule(param.Value, null, parser.Tokenizer.GetNodeLocation(i)));
-
-                } else if (param2 = Literal(parser) || Keyword(parser))
+                    }
+                }
+                else if (param2 = Literal(parser) || Keyword(parser))
                 {
                     parameters.Add(NodeProvider.Rule(null, param2, parser.Tokenizer.GetNodeLocation(i)));
-                } else
+                }
+                else
+                {
                     break;
+                }
 
                 GatherAndPullComments(parser);
 
-				if (!(parser.Tokenizer.Match(',') || parser.Tokenizer.Match(';')))
+                if (!(parser.Tokenizer.Match(',') || parser.Tokenizer.Match(';')))
                     break;
 
                 GatherAndPullComments(parser);
             }
 
-            if (!parser.Tokenizer.Match(')'))
-            {
-                Recall(parser, memo);
-            }
+            if (!parser.Tokenizer.Match(')')) Recall(parser, memo);
 
             GatherAndPullComments(parser);
 
@@ -808,7 +786,8 @@ namespace dotless.Core.Parser
             PopComments();
 
             if (rules != null)
-                return NodeProvider.MixinDefinition(name, parameters, rules, condition, variadic, parser.Tokenizer.GetNodeLocation(index));
+                return NodeProvider.MixinDefinition(name, parameters, rules, condition, variadic,
+                    parser.Tokenizer.GetNodeLocation(index));
 
             Recall(parser, memo);
 
@@ -816,18 +795,22 @@ namespace dotless.Core.Parser
         }
 
         /// <summary>
-        ///  a list of , seperated conditions (, == OR)
+        ///     a list of , seperated conditions (, == OR)
         /// </summary>
         public Condition Conditions(Parser parser)
         {
             Condition condition, nextCondition;
 
-            if (condition = Condition(parser)) {
-                while(parser.Tokenizer.Match(',')) {
+            if (condition = Condition(parser))
+            {
+                while (parser.Tokenizer.Match(','))
+                {
                     nextCondition = Expect(Condition(parser), ", without recognised condition", parser);
 
-                    condition = NodeProvider.Condition(condition, "or", nextCondition, false, parser.Tokenizer.GetNodeLocation());
+                    condition = NodeProvider.Condition(condition, "or", nextCondition, false,
+                        parser.Tokenizer.GetNodeLocation());
                 }
+
                 return condition;
             }
 
@@ -835,44 +818,44 @@ namespace dotless.Core.Parser
         }
 
         /// <summary>
-        ///  A condition is used for mixin definitions and is made up
-        ///  of left operation right
+        ///     A condition is used for mixin definitions and is made up
+        ///     of left operation right
         /// </summary>
         public Condition Condition(Parser parser)
         {
-            int index = parser.Tokenizer.Location.Index;
-            bool negate = false;
+            var index = parser.Tokenizer.Location.Index;
+            var negate = false;
             Condition condition;
             //var a, b, c, op, index = i, negate = false;
 
-            if (parser.Tokenizer.Match("not"))
-            {
-                negate = true;
-            }
+            if (parser.Tokenizer.Match("not")) negate = true;
 
             Expect(parser, '(');
 
-            Node left = Expect(Operation(parser) || Keyword(parser) || Quoted(parser), "unrecognised condition", parser);
+            var left = Expect(Operation(parser) || Keyword(parser) || Quoted(parser), "unrecognised condition", parser);
 
             var op = parser.Tokenizer.Match("(>=|=<|[<=>])");
 
             if (op)
             {
-                Node right = Expect(Operation(parser) || Keyword(parser) || Quoted(parser), "unrecognised right hand side condition expression", parser);
+                var right = Expect(Operation(parser) || Keyword(parser) || Quoted(parser),
+                    "unrecognised right hand side condition expression", parser);
 
-                condition = NodeProvider.Condition(left, op.Value, right, negate, parser.Tokenizer.GetNodeLocation(index));
+                condition = NodeProvider.Condition(left, op.Value, right, negate,
+                    parser.Tokenizer.GetNodeLocation(index));
             }
             else
             {
-                condition = NodeProvider.Condition(left, "=", NodeProvider.Keyword("true", parser.Tokenizer.GetNodeLocation(index)), negate, parser.Tokenizer.GetNodeLocation(index));
+                condition = NodeProvider.Condition(left, "=",
+                    NodeProvider.Keyword("true", parser.Tokenizer.GetNodeLocation(index)), negate,
+                    parser.Tokenizer.GetNodeLocation(index));
             }
 
             Expect(parser, ')');
 
             if (parser.Tokenizer.Match("and"))
-            {
-                return NodeProvider.Condition(condition, "and", Condition(parser), false, parser.Tokenizer.GetNodeLocation(index));
-            }
+                return NodeProvider.Condition(condition, "and", Condition(parser), false,
+                    parser.Tokenizer.GetNodeLocation(index));
 
             return condition;
         }
@@ -891,17 +874,14 @@ namespace dotless.Core.Parser
         {
             var memo = Remember(parser);
 
-            List<Expression> entities = new List<Expression>();
+            var entities = new List<Expression>();
 
             Expression entity;
             while (entity = Expression(parser))
             {
                 entities.Add(entity);
 
-                if (!parser.Tokenizer.Match(','))
-                {
-                    break;
-                }
+                if (!parser.Tokenizer.Match(',')) break;
             }
 
             if (entities.Count == 0)
@@ -910,12 +890,9 @@ namespace dotless.Core.Parser
                 return null;
             }
 
-            if (entities.Count == 1)
-            {
-                return entities[0];
-            }
+            if (entities.Count == 1) return entities[0];
 
-            return new Expression(entities.Cast<Node>(), true);
+            return new Expression(entities, true);
         }
 
         //
@@ -975,32 +952,30 @@ namespace dotless.Core.Parser
 
             GatherComments(parser);
 
-            Combinator c = Combinator(parser);
+            var c = Combinator(parser);
 
             const string parenthesizedTokenRegex = @"\(((?<N>\()|(?<-N>\))|[^()@]*)+\)";
 
             PushComments();
-            GatherComments(parser); // to collect, combinator must have picked up something which would require memory anyway
+            GatherComments(
+                parser); // to collect, combinator must have picked up something which would require memory anyway
 
-            if (parser.Tokenizer.Peek("when"))
-            {
-                return null;
-            }
+            if (parser.Tokenizer.Peek("when")) return null;
 
-            Node e = ExtendRule(parser) 
-                || NonPseudoClassSelector(parser)
-                || PseudoClassSelector(parser)
-                || PseudoElementSelector(parser)
-                || parser.Tokenizer.Match('*') 
-                || parser.Tokenizer.Match('&') 
-                || Attribute(parser) 
-                || parser.Tokenizer.MatchAny(parenthesizedTokenRegex)
-                || parser.Tokenizer.Match(@"[\.#](?=@\{)") 
-                || VariableCurly(parser);
+            var e = ExtendRule(parser)
+                    || NonPseudoClassSelector(parser)
+                    || PseudoClassSelector(parser)
+                    || PseudoElementSelector(parser)
+                    || parser.Tokenizer.Match('*')
+                    || parser.Tokenizer.Match('&')
+                    || Attribute(parser)
+                    || parser.Tokenizer.MatchAny(parenthesizedTokenRegex)
+                    || parser.Tokenizer.Match(@"[\.#](?=@\{)")
+                    || VariableCurly(parser);
 
             if (!e)
-            {
-                if (parser.Tokenizer.Match('(')) {
+                if (parser.Tokenizer.Match('('))
+                {
                     var variable = Variable(parser) ?? VariableCurly(parser);
                     if (variable)
                     {
@@ -1008,7 +983,6 @@ namespace dotless.Core.Parser
                         e = NodeProvider.Paren(variable, parser.Tokenizer.GetNodeLocation(index));
                     }
                 }
-            }
 
             if (e)
             {
@@ -1023,22 +997,24 @@ namespace dotless.Core.Parser
             return null;
         }
 
-        private static RegexMatchResult PseudoClassSelector(Parser parser) {
+        private static RegexMatchResult PseudoClassSelector(Parser parser)
+        {
             return parser.Tokenizer.Match(@":(\\.|[a-zA-Z0-9_-])+");
         }
 
-        private static RegexMatchResult PseudoElementSelector(Parser parser) {
+        private static RegexMatchResult PseudoElementSelector(Parser parser)
+        {
             return parser.Tokenizer.Match(@"::(\\.|[a-zA-Z0-9_-])+");
         }
 
-        private Node NonPseudoClassSelector(Parser parser) {
+        private Node NonPseudoClassSelector(Parser parser)
+        {
             var memo = Remember(parser);
             var match = parser.Tokenizer.Match(@"[.#]?(\\.|[a-zA-Z0-9_-])+");
-            if (!match) {
-                return null;
-            }
+            if (!match) return null;
 
-            if (parser.Tokenizer.Match('(')) {
+            if (parser.Tokenizer.Match('('))
+            {
                 // Argument list implies that we actually matched a mixin call
                 // Rewind back to where we started and return a null match
                 Recall(parser, memo);
@@ -1065,7 +1041,9 @@ namespace dotless.Core.Parser
             if (match = parser.Tokenizer.Match(@"[+>~]"))
                 return NodeProvider.Combinator(match.ToString(), parser.Tokenizer.GetNodeLocation(index));
 
-            return NodeProvider.Combinator(char.IsWhiteSpace(parser.Tokenizer.GetPreviousCharIgnoringComments()) ? " " : null, parser.Tokenizer.GetNodeLocation(index));
+            return NodeProvider.Combinator(
+                char.IsWhiteSpace(parser.Tokenizer.GetPreviousCharIgnoringComments()) ? " " : null,
+                parser.Tokenizer.GetNodeLocation(index));
         }
 
         //
@@ -1079,7 +1057,7 @@ namespace dotless.Core.Parser
         public Selector Selector(Parser parser)
         {
             Element e;
-            int realElements = 0;
+            var realElements = 0;
 
             var elements = new NodeList<Element>();
             var index = parser.Tokenizer.Location.Index;
@@ -1091,7 +1069,9 @@ namespace dotless.Core.Parser
             {
                 var sel = Entity(parser);
                 Expect(parser, ')');
-                return NodeProvider.Selector(new NodeList<Element>() { NodeProvider.Element(null, sel, parser.Tokenizer.GetNodeLocation(index)) }, parser.Tokenizer.GetNodeLocation(index));
+                return NodeProvider.Selector(
+                    new NodeList<Element> { NodeProvider.Element(null, sel, parser.Tokenizer.GetNodeLocation(index)) },
+                    parser.Tokenizer.GetNodeLocation(index));
             }
 
             while (true)
@@ -1132,12 +1112,10 @@ namespace dotless.Core.Parser
             if (!parser.Tokenizer.Match('['))
                 return null;
 
-            Node key = InterpolatedVariable(parser) || parser.Tokenizer.Match(@"(\\.|[a-z0-9_-])+", true) || Quoted(parser);
+            var key = InterpolatedVariable(parser) || parser.Tokenizer.Match(@"(\\.|[a-z0-9_-])+", true) ||
+                      Quoted(parser);
 
-            if (!key)
-            {
-                return null;
-            }
+            if (!key) return null;
 
             Node op = parser.Tokenizer.Match(@"[|~*$^]?=");
             Node val = Quoted(parser) || parser.Tokenizer.Match(@"[\w-]+");
@@ -1186,9 +1164,7 @@ namespace dotless.Core.Parser
             NodeList rules;
 
             if (selectors.Count > 0 && (rules = Block(parser)) != null)
-            {
                 return NodeProvider.Ruleset(selectors, rules, parser.Tokenizer.GetNodeLocation(index));
-            }
 
             Recall(parser, memo);
 
@@ -1201,16 +1177,21 @@ namespace dotless.Core.Parser
             PushComments();
 
             Variable variable = null;
-            string name = Property(parser);
-            bool interpolatedName = false;
+            var name = Property(parser);
+            var interpolatedName = false;
 
-            if (string.IsNullOrEmpty(name)) {
+            if (string.IsNullOrEmpty(name))
+            {
                 variable = Variable(parser);
-                if (variable != null) {
+                if (variable != null)
+                {
                     name = variable.Name;
-                } else {
+                }
+                else
+                {
                     var interpolation = InterpolatedVariable(parser);
-                    if (interpolation != null) {
+                    if (interpolation != null)
+                    {
                         interpolatedName = true;
                         name = interpolation.Name;
                     }
@@ -1226,25 +1207,17 @@ namespace dotless.Core.Parser
                 var preValueComments = GatherAndPullComments(parser);
 
                 if (name == "font")
-                {
                     value = Font(parser);
-                }
                 else if (MatchesProperty("filter", name))
-                {
                     value = FilterExpressionList(parser) || Value(parser);
-                }
                 else
-                {
                     value = Value(parser);
-                }
 
 
                 // It's definitely a variable, but we couldn't parse the value to anything meaningful.
                 // However, the value might still be useful in another context, e.g. as part of a selector
                 // so let's catch the whole shebang:
-                if (variable != null && value == null) {
-                    value = parser.Tokenizer.Match("[^;]*");
-                }
+                if (variable != null && value == null) value = parser.Tokenizer.Match("[^;]*");
 
                 var postValueComments = GatherAndPullComments(parser);
 
@@ -1258,10 +1231,12 @@ namespace dotless.Core.Parser
 
                     var rule = NodeProvider.Rule(name, value,
                         parser.Tokenizer.GetNodeLocation(memo.TokenizerLocation.Index));
-                    if (interpolatedName) {
+                    if (interpolatedName)
+                    {
                         rule.InterpolatedName = true;
                         rule.Variable = false;
                     }
+
                     rule.PostNameComments = postNameComments;
                     PopComments();
                     return rule;
@@ -1276,10 +1251,7 @@ namespace dotless.Core.Parser
 
         private bool MatchesProperty(string expectedPropertyName, string actualPropertyName)
         {
-            if (string.Equals(expectedPropertyName, actualPropertyName))
-            {
-                return true;
-            }
+            if (string.Equals(expectedPropertyName, actualPropertyName)) return true;
 
             return Regex.IsMatch(actualPropertyName, string.Format(@"-(\w+)-{0}", expectedPropertyName));
         }
@@ -1288,15 +1260,9 @@ namespace dotless.Core.Parser
         {
             var list = new CssFunctionList();
             Node expression;
-            while (expression = FilterExpression(parser))
-            {
-                list.Add(expression);
-            }
+            while (expression = FilterExpression(parser)) list.Add(expression);
 
-            if (!list.Any())
-            {
-                return null;
-            }
+            if (!list.Any()) return null;
 
             return list;
         }
@@ -1311,26 +1277,18 @@ namespace dotless.Core.Parser
             GatherComments(parser);
 
             var url = Url(parser);
-            if (url)
-            {
-                return url;
-            }
+            if (url) return url;
 
             var nameToken = parser.Tokenizer.Match(functionNameRegex);
-            if (nameToken == null)
-            {
-                return null;
-            }
+            if (nameToken == null) return null;
 
             var value = Value(parser);
-            if (value == null)
-            {
-                return null;
-            }
+            if (value == null) return null;
 
             Expect(parser, ')');
 
-            var result = NodeProvider.CssFunction(nameToken.Match.Groups[1].Value.Trim(), value, parser.Tokenizer.GetNodeLocation(index));
+            var result = NodeProvider.CssFunction(nameToken.Match.Groups[1].Value.Trim(), value,
+                parser.Tokenizer.GetNodeLocation(index));
             result.PreComments = PullComments();
             result.PostComments = GatherAndPullComments(parser);
             return result;
@@ -1348,20 +1306,15 @@ namespace dotless.Core.Parser
         //
         public Import Import(Parser parser)
         {
-
             var index = parser.Tokenizer.Location.Index;
 
             var importMatch = parser.Tokenizer.Match(@"@import(-(once))?\s+");
-            if (!importMatch) {
-                return null;
-            }
+            if (!importMatch) return null;
 
-            ImportOptions option = ParseOptions(parser);
+            var option = ParseOptions(parser);
 
-            Node path = Quoted(parser) || Url(parser);
-            if (!path) {
-                return null;
-            }
+            var path = Quoted(parser) || Url(parser);
+            if (!path) return null;
 
             var features = MediaFeatures(parser);
 
@@ -1380,57 +1333,51 @@ namespace dotless.Core.Parser
         {
             var index = parser.Tokenizer.Location.Index;
             var optionsMatch = parser.Tokenizer.Match(@"\((?<keywords>.*)\)");
-            if (!optionsMatch) {
-                return ImportOptions.Once;
-            }
+            if (!optionsMatch) return ImportOptions.Once;
 
             var allKeywords = optionsMatch.Match.Groups["keywords"].Value;
             var keywords = allKeywords.Split(',').Select(kw => kw.Trim());
 
             ImportOptions options = 0;
             foreach (var keyword in keywords)
-            {
                 try
                 {
-                    ImportOptions value = (ImportOptions) Enum.Parse(typeof (ImportOptions), keyword, true);
+                    var value = (ImportOptions)Enum.Parse(typeof(ImportOptions), keyword, true);
                     options |= value;
                 }
                 catch (ArgumentException)
                 {
-                    throw new ParsingException(string.Format("unrecognized @import option '{0}'", keyword), parser.Tokenizer.GetNodeLocation(index));
+                    throw new ParsingException(string.Format("unrecognized @import option '{0}'", keyword),
+                        parser.Tokenizer.GetNodeLocation(index));
                 }
-            }
 
             CheckForConflictingOptions(parser, options, allKeywords, index);
-            
+
             return options;
         }
 
         private static readonly ImportOptions[][] illegalOptionCombinations =
-            {
-                new[] {ImportOptions.Css, ImportOptions.Less},
-                new[] {ImportOptions.Inline, ImportOptions.Css},
-                new[] {ImportOptions.Inline, ImportOptions.Less},
-                new[] {ImportOptions.Inline, ImportOptions.Reference},
-                new[] {ImportOptions.Once, ImportOptions.Multiple},
-                new[] {ImportOptions.Reference, ImportOptions.Css},
-            };
-        private static void CheckForConflictingOptions(Parser parser, ImportOptions options, string allKeywords, int index)
+        {
+            new[] { ImportOptions.Css, ImportOptions.Less }, new[] { ImportOptions.Inline, ImportOptions.Css },
+            new[] { ImportOptions.Inline, ImportOptions.Less },
+            new[] { ImportOptions.Inline, ImportOptions.Reference },
+            new[] { ImportOptions.Once, ImportOptions.Multiple },
+            new[] { ImportOptions.Reference, ImportOptions.Css }
+        };
+
+        private static void CheckForConflictingOptions(Parser parser, ImportOptions options, string allKeywords,
+            int index)
         {
             foreach (var illegalCombination in illegalOptionCombinations)
-            {
                 if (IsOptionSet(options, illegalCombination[0]) && IsOptionSet(options, illegalCombination[1]))
-                {
                     throw new ParsingException(
                         string.Format(
                             "invalid combination of @import options ({0}) -- specify either {1} or {2}, but not both",
                             allKeywords,
                             illegalCombination[0].ToString().ToLowerInvariant(),
                             illegalCombination[1].ToString().ToLowerInvariant()
-                            ),
+                        ),
                         parser.Tokenizer.GetNodeLocation(index));
-                }
-            }
         }
 
         private static bool IsOptionSet(ImportOptions options, ImportOptions test)
@@ -1461,19 +1408,14 @@ namespace dotless.Core.Parser
             var index = parser.Tokenizer.Location.Index;
 
             var name = parser.Tokenizer.MatchString(@"@[-a-z]+");
-            if (string.IsNullOrEmpty(name))
-            {
-                return null;
-            }
+            if (string.IsNullOrEmpty(name)) return null;
             bool hasIdentifier = false, hasBlock = false, isKeyFrame = false;
             NodeList rules, preRulesComments = null, preComments = null;
-            string identifierRegEx = @"[^{]+";
-            string nonVendorSpecificName = name;
+            var identifierRegEx = @"[^{]+";
+            var nonVendorSpecificName = name;
 
             if (name.StartsWith("@-") && name.IndexOf('-', 2) > 0)
-            {
                 nonVendorSpecificName = "@" + name.Substring(name.IndexOf('-', 2) + 1);
-            }
 
             switch (nonVendorSpecificName)
             {
@@ -1511,7 +1453,7 @@ namespace dotless.Core.Parser
                     break;
             }
 
-            string identifier = "";
+            var identifier = "";
 
             preComments = PullComments();
 
@@ -1520,10 +1462,7 @@ namespace dotless.Core.Parser
                 GatherComments(parser);
 
                 var identifierRegResult = parser.Tokenizer.MatchAny(identifierRegEx);
-                if (identifierRegResult != null)
-                {
-                    identifier = identifierRegResult.Value.Trim();
-                }
+                if (identifierRegResult != null) identifier = identifierRegResult.Value.Trim();
             }
 
             preRulesComments = GatherAndPullComments(parser);
@@ -1532,7 +1471,8 @@ namespace dotless.Core.Parser
             {
                 rules = Block(parser);
 
-                if (rules != null) {
+                if (rules != null)
+                {
                     rules.PreComments = preRulesComments;
                     return NodeProvider.Directive(name, identifier, rules, parser.Tokenizer.GetNodeLocation(index));
                 }
@@ -1546,7 +1486,8 @@ namespace dotless.Core.Parser
             else
             {
                 Node value;
-                if (value = Expression(parser)) {
+                if (value = Expression(parser))
+                {
                     value.PreComments = preRulesComments;
                     value.PostComments = GatherAndPullComments(parser);
 
@@ -1558,12 +1499,13 @@ namespace dotless.Core.Parser
                 }
             }
 
-            throw new ParsingException("directive block with unrecognised format", parser.Tokenizer.GetNodeLocation(index));
+            throw new ParsingException("directive block with unrecognised format",
+                parser.Tokenizer.GetNodeLocation(index));
         }
 
         public Expression MediaFeature(Parser parser)
         {
-            NodeList features = new NodeList();
+            var features = new NodeList();
             var outerIndex = parser.Tokenizer.Location.Index;
 
             while (true)
@@ -1614,10 +1556,7 @@ namespace dotless.Core.Parser
                         }
                     }
 
-                    if (!entity)
-                    {
-                        return null;
-                    }
+                    if (!entity) return null;
 
                     entity.PreComments = PullComments();
                     entity.PostComments = GatherAndPullComments(parser);
@@ -1647,16 +1586,13 @@ namespace dotless.Core.Parser
 
         public Value MediaFeatures(Parser parser)
         {
-            List<Node> features = new List<Node>();
-            int index = parser.Tokenizer.Location.Index;
+            var features = new List<Node>();
+            var index = parser.Tokenizer.Location.Index;
 
             while (true)
             {
-                Node feature = MediaFeature(parser) || Variable(parser);
-                if (!feature)
-                {
-                    return null;
-                }
+                var feature = MediaFeature(parser) || Variable(parser);
+                if (!feature) return null;
 
                 features.Add(feature);
 
@@ -1689,36 +1625,35 @@ namespace dotless.Core.Parser
             if (!parser.Tokenizer.Match('{'))
                 return null;
 
-            NodeList keyFrames = new NodeList();
+            var keyFrames = new NodeList();
             const string identifierRegEx = "from|to|([0-9\\.]+%)";
 
             while (true)
             {
                 GatherComments(parser);
 
-                NodeList keyFrameElements = new NodeList();
+                var keyFrameElements = new NodeList();
 
-                while(true) {
+                while (true)
+                {
                     RegexMatchResult keyFrameIdentifier;
 
                     if (keyFrameElements.Count > 0)
                     {
-                        keyFrameIdentifier = Expect(parser.Tokenizer.Match(identifierRegEx), "@keyframe block unknown identifier", parser);
+                        keyFrameIdentifier = Expect(parser.Tokenizer.Match(identifierRegEx),
+                            "@keyframe block unknown identifier", parser);
                     }
                     else
                     {
                         keyFrameIdentifier = parser.Tokenizer.Match(identifierRegEx);
-                        if (!keyFrameIdentifier)
-                        {
-                            break;
-                        }
+                        if (!keyFrameIdentifier) break;
                     }
-                    
+
                     keyFrameElements.Add(new Element(null, keyFrameIdentifier));
 
                     GatherComments(parser);
 
-                    if(!parser.Tokenizer.Match(","))
+                    if (!parser.Tokenizer.Match(","))
                         break;
 
                     GatherComments(parser);
@@ -1726,7 +1661,7 @@ namespace dotless.Core.Parser
 
                 if (keyFrameElements.Count == 0)
                     break;
-                
+
                 var preComments = GatherAndPullComments(parser);
 
                 var block = Expect(Block(parser), "Expected css block after key frame identifier", parser);
@@ -1750,21 +1685,17 @@ namespace dotless.Core.Parser
 
             var index = parser.Tokenizer.Location.Index;
 
-            while (e = Shorthand(parser) || Entity(parser))
-            {
-                expression.Add(e);
-            }
+            while (e = Shorthand(parser) || Entity(parser)) expression.Add(e);
             value.Add(NodeProvider.Expression(expression, parser.Tokenizer.GetNodeLocation(index)));
 
             if (parser.Tokenizer.Match(','))
-            {
                 while (e = Expression(parser))
                 {
                     value.Add(e);
                     if (!parser.Tokenizer.Match(','))
                         break;
                 }
-            }
+
             return NodeProvider.Value(value, Important(parser), parser.Tokenizer.GetNodeLocation(index));
         }
 
@@ -1794,21 +1725,14 @@ namespace dotless.Core.Parser
 
             var important = string.Join(
                 " ",
-                new[]
-                {
-                    IESlash9Hack(parser),
-                    Important(parser)
-                }.Where(x => x != "").ToArray()
+                new[] { IESlash9Hack(parser), Important(parser) }.Where(x => x != "").ToArray()
             );
 
             if (expressions.Count > 0 || parser.Tokenizer.Match(';'))
             {
                 var value = NodeProvider.Value(expressions, important, parser.Tokenizer.GetNodeLocation(index));
 
-                if (!string.IsNullOrEmpty(important))
-                {
-                    value.PreImportantComments = PullComments();
-                }
+                if (!string.IsNullOrEmpty(important)) value.PreImportantComments = PullComments();
 
                 return value;
             }
@@ -1853,7 +1777,7 @@ namespace dotless.Core.Parser
             if (!m)
                 return null;
 
-            Node operation = m;
+            var operation = m;
 
             while (true)
             {
@@ -1870,6 +1794,7 @@ namespace dotless.Core.Parser
                 else
                     break;
             }
+
             return operation;
         }
 
@@ -1883,7 +1808,7 @@ namespace dotless.Core.Parser
 
         public Node Operation(Parser parser)
         {
-            bool isStrictMathMode = parser.StrictMath;
+            var isStrictMathMode = parser.StrictMath;
             try
             {
                 // Set Strict Math to false so as not to require extra parens in nested expressions
@@ -1891,10 +1816,7 @@ namespace dotless.Core.Parser
                 if (isStrictMathMode)
                 {
                     var beginParen = parser.Tokenizer.Match('(');
-                    if (beginParen == null)
-                    {
-                        return null;
-                    }
+                    if (beginParen == null) return null;
                 }
 
                 var m = Multiplication(parser);
@@ -1919,10 +1841,7 @@ namespace dotless.Core.Parser
                         break;
                 }
 
-                if (isStrictMathMode)
-                {
-                    Expect(parser, ')', "Missing closing paren.");
-                }
+                if (isStrictMathMode) Expect(parser, ')', "Missing closing paren.");
 
                 return operation ?? m;
             }
@@ -1952,11 +1871,10 @@ namespace dotless.Core.Parser
                           (Node)Variable(parser);
 
             if (operand != null)
-            {
-                return negate ?
-                    NodeProvider.Operation("*", NodeProvider.Number("-1", "", negate.Location), operand, negate.Location) :
-                    operand;
-            }
+                return negate
+                    ? NodeProvider.Operation("*", NodeProvider.Number("-1", "", negate.Location), operand,
+                        negate.Location)
+                    : operand;
 
             if (parser.Tokenizer.CurrentChar == 'u' && parser.Tokenizer.Peek(@"url\("))
                 return null;
@@ -1980,7 +1898,7 @@ namespace dotless.Core.Parser
 
 #if CSS3EXPERIMENTAL
             while (e = RepeatPattern(parser) || Operation(parser) || Entity(parser))
-#else 
+#else
             while (e = UnicodeRange(parser) || Operation(parser) || Entity(parser) || parser.Tokenizer.Match(@"[-+*/]"))
 #endif
             {
@@ -2039,10 +1957,11 @@ namespace dotless.Core.Parser
 
             message = message ?? "Expected '{0}' but found '{1}'";
 
-            throw new ParsingException(string.Format(message, expectedString, parser.Tokenizer.NextChar), parser.Tokenizer.GetNodeLocation());
+            throw new ParsingException(string.Format(message, expectedString, parser.Tokenizer.NextChar),
+                parser.Tokenizer.GetNodeLocation());
         }
 
-        public T Expect<T>(T node, string message, Parser parser) where T:Node
+        public T Expect<T>(T node, string message, Parser parser) where T : Node
         {
             if (node)
                 return node;
@@ -2059,7 +1978,7 @@ namespace dotless.Core.Parser
 
         public ParserLocation Remember(Parser parser)
         {
-            return new ParserLocation() { Comments = CurrentComments, TokenizerLocation = parser.Tokenizer.Location };
+            return new ParserLocation { Comments = CurrentComments, TokenizerLocation = parser.Tokenizer.Location };
         }
 
         public void Recall(Parser parser, ParserLocation location)

@@ -1,8 +1,8 @@
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Parser.Infrastructure
 {
-    using Nodes;
-    using Tree;
-
     public interface IOperable
     {
         Node Operate(Operation op, Node other);

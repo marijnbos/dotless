@@ -1,34 +1,36 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using Exceptions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Utils;
-
     public class MixinDefinition : Ruleset
     {
-        private int _required;
-        private int _arity;
-        public string Name { get; set; }
-        public NodeList<Rule> Params { get; set; }
-        public Condition Condition { get; set; }
-        public bool Variadic { get; set; }
+        private readonly int _arity;
+        private readonly int _required;
 
-        public MixinDefinition(string name, NodeList<Rule> parameters, NodeList rules, Condition condition, bool variadic)
+        public MixinDefinition(string name, NodeList<Rule> parameters, NodeList rules, Condition condition,
+            bool variadic)
         {
             Name = name;
             Params = parameters;
             Rules = rules;
             Condition = condition;
             Variadic = variadic;
-            Selectors = new NodeList<Selector> {new Selector(new NodeList<Element>(new Element(null, name)))};
+            Selectors = new NodeList<Selector> { new Selector(new NodeList<Element>(new Element(null, name))) };
 
             _arity = Params.Count;
-            _required = Params.Count(r => String.IsNullOrEmpty(r.Name) || r.Value == null);
+            _required = Params.Count(r => string.IsNullOrEmpty(r.Name) || r.Value == null);
         }
+
+        public string Name { get; set; }
+        public NodeList<Rule> Params { get; set; }
+        public Condition Condition { get; set; }
+        public bool Variadic { get; set; }
 
         public override Node Evaluate(Env env)
         {
@@ -42,7 +44,6 @@ namespace dotless.Core.Parser.Tree
 
             var hasNamedArgs = false;
             foreach (var arg in args)
-            {
                 if (!string.IsNullOrEmpty(arg.Name))
                 {
                     hasNamedArgs = true;
@@ -50,12 +51,14 @@ namespace dotless.Core.Parser.Tree
                     arguments[arg.Name] = new Rule(arg.Name, arg.Value.Evaluate(env)) { Location = arg.Value.Location };
                 }
                 else if (hasNamedArgs)
-                    throw new ParsingException("Positional arguments must appear before all named arguments.", arg.Value.Location);
-            }
+                {
+                    throw new ParsingException("Positional arguments must appear before all named arguments.",
+                        arg.Value.Location);
+                }
 
             for (var i = 0; i < Params.Count; i++)
             {
-                if (String.IsNullOrEmpty(Params[i].Name))
+                if (string.IsNullOrEmpty(Params[i].Name))
                     continue;
 
                 if (arguments.ContainsKey(Params[i].Name))
@@ -65,59 +68,54 @@ namespace dotless.Core.Parser.Tree
                 if (i < args.Count && string.IsNullOrEmpty(args[i].Name))
                     val = args[i].Value;
                 else
-                {
                     //evaluate in scope of mixin definition?
                     val = Params[i].Value;
-                }
 
                 if (val)
                 {
                     Node argRuleValue;
                     if (Params[i].Variadic)
                     {
-                        NodeList varArgs = new NodeList();
-                        for (int j = i; j < args.Count; j++)
-                        {
-                            varArgs.Add(args[j].Value.Evaluate(env));
-                        }
+                        var varArgs = new NodeList();
+                        for (var j = i; j < args.Count; j++) varArgs.Add(args[j].Value.Evaluate(env));
 
-                        argRuleValue = (new Expression(varArgs)).Evaluate(env);
+                        argRuleValue = new Expression(varArgs).Evaluate(env);
                     }
                     else
                     {
                         argRuleValue = val.Evaluate(env);
                     }
+
                     arguments[Params[i].Name] = new Rule(Params[i].Name, argRuleValue) { Location = val.Location };
                 }
                 else
+                {
                     throw new ParsingException(
-                        String.Format("wrong number of arguments for {0} ({1} for {2})", Name,
-                                      args != null ? args.Count : 0, _arity), Location);
+                        string.Format("wrong number of arguments for {0} ({1} for {2})", Name,
+                            args != null ? args.Count : 0, _arity), Location);
+                }
             }
 
             var argumentNodes = new List<Node>();
 
-            for(var i = 0; i < Math.Max(Params.Count, args.Count); i++)
-            {
-              argumentNodes.Add(i < args.Count ? args[i].Value : Params[i].Value);
-            }
+            for (var i = 0; i < Math.Max(Params.Count, args.Count); i++)
+                argumentNodes.Add(i < args.Count ? args[i].Value : Params[i].Value);
 
             var frame = new Ruleset(new NodeList<Selector>(), new NodeList());
 
-            frame.Rules.Insert(0, new Rule("@arguments", new Expression(argumentNodes.Where(a => a != null)).Evaluate(env)));
+            frame.Rules.Insert(0,
+                new Rule("@arguments", new Expression(argumentNodes.Where(a => a != null)).Evaluate(env)));
 
-            foreach (var arg in arguments)
-            {
-                frame.Rules.Add(arg.Value);
-            }
+            foreach (var arg in arguments) frame.Rules.Add(arg.Value);
 
             return frame;
         }
 
-        [Obsolete("This method will be removed in a future release. Use Evaluate(List<NamedArgument>, Env) instead.", false)]
+        [Obsolete("This method will be removed in a future release. Use Evaluate(List<NamedArgument>, Env) instead.",
+            false)]
         public Ruleset Evaluate(List<NamedArgument> args, Env env, List<Ruleset> closureFrames)
         {
-            var childEnv = env.CreateChildEnvWithClosure(new Closure() {Context = closureFrames, Ruleset = this});
+            var childEnv = env.CreateChildEnvWithClosure(new Closure { Context = closureFrames, Ruleset = this });
             return Evaluate(args, childEnv);
         }
 
@@ -153,12 +151,10 @@ namespace dotless.Core.Parser.Tree
             {
                 env.Frames.Push(EvaluateParams(env, arguments));
 
-                bool isPassingConditions = Condition.Passes(env);
+                var isPassingConditions = Condition.Passes(env);
 
                 env.Frames.Pop();
-                if (Condition.IsDefault) {
-                    return MixinMatch.Default;
-                }
+                if (Condition.IsDefault) return MixinMatch.Default;
 
 
                 if (!isPassingConditions)
@@ -166,20 +162,14 @@ namespace dotless.Core.Parser.Tree
             }
 
             for (var i = 0; i < Math.Min(argsLength, _arity); i++)
-            {
-                if (String.IsNullOrEmpty(Params[i].Name))
-                {
+                if (string.IsNullOrEmpty(Params[i].Name))
                     if (arguments[i].Value.Evaluate(env).ToCSS(env) != Params[i].Value.Evaluate(env).ToCSS(env))
-                    {
                         return MixinMatch.ArgumentMismatch;
-                    }
-                }
-            }
 
             return MixinMatch.Pass;
         }
 
-        public override void Accept(Plugins.IVisitor visitor)
+        public override void Accept(IVisitor visitor)
         {
             base.Accept(visitor);
 
@@ -189,7 +179,6 @@ namespace dotless.Core.Parser.Tree
 
         public override void AppendCSS(Env env, Context context)
         {
-            
         }
     }
 }

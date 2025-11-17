@@ -1,22 +1,23 @@
+using System;
+using System.Linq;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Parser.Functions
 {
-    using System;
-    using System.Linq;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-    using dotless.Core.Exceptions;
-
     public class FormatStringFunction : Function
     {
         protected override Node Evaluate(Env env)
         {
-            WarnNotSupportedByLessJS("formatstring(string, args...)", null, @" You may want to consider using string interpolation (""@{variable}"") which does the same thing and is supported.");
+            WarnNotSupportedByLessJS("formatstring(string, args...)", null,
+                @" You may want to consider using string interpolation (""@{variable}"") which does the same thing and is supported.");
 
             if (Arguments.Count == 0)
                 return new Quoted("", false);
 
-            Func<Node, string> unescape = n => n is Quoted ? ((Quoted) n).UnescapeContents() : n.ToCSS(env);
+            Func<Node, string> unescape = n => n is Quoted ? ((Quoted)n).UnescapeContents() : n.ToCSS(env);
 
             var format = unescape(Arguments[0]);
 

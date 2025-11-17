@@ -6,18 +6,11 @@ namespace dotless.Core.Loggers
         {
         }
 
+        public static NullLogger Instance { get; } = new NullLogger(LogLevel.Warn);
+
         protected override void Log(string message)
         {
             //Swallow
-        }
-
-        private static readonly NullLogger instance = new NullLogger(LogLevel.Warn);
-        public static NullLogger Instance
-        {
-            get
-            {
-                return instance;
-            }
         }
     }
 }

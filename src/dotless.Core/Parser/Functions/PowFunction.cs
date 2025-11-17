@@ -1,12 +1,12 @@
+﻿using System;
+using System.Linq;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using System;
-    using System.Linq;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public class PowFunction : Function
     {
         protected override Node Evaluate(Env env)

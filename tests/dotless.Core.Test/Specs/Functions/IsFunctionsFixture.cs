@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class IsFunctionsFixture : SpecFixtureBase
     {
         [Test]
@@ -27,7 +25,6 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestIsNumber()
         {
-
             AssertExpression("true", "isnumber(32)");
             AssertExpression("true", "isnumber(32px)");
             AssertExpression("false", "isnumber(red)");
@@ -37,7 +34,6 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestIsString()
         {
-
             AssertExpression("true", @"isstring(""hello"")");
             AssertExpression("true", @"isstring(""red"")");
             AssertExpression("false", "isstring(red)");
@@ -58,7 +54,6 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestIsPercentage()
         {
-
             AssertExpression("true", "ispercentage(32%)");
             AssertExpression("true", "ispercentage(0%)");
             AssertExpression("true", "ispercentage(percentage(0.5))");

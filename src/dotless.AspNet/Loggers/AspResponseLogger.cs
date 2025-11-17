@@ -1,14 +1,12 @@
 using System.Web;
+using dotless.Core.configuration;
+using dotless.Core.Response;
 
 namespace dotless.Core.Loggers
 {
-    using Response;
-
     public class AspResponseLogger : Logger
     {
-        public IResponse Response { get; set; }
-
-        public AspResponseLogger(dotless.Core.configuration.DotlessConfiguration config, IResponse response)
+        public AspResponseLogger(DotlessConfiguration config, IResponse response)
             : this(config.LogLevel, response)
         {
         }
@@ -18,12 +16,11 @@ namespace dotless.Core.Loggers
             Response = response;
         }
 
+        public IResponse Response { get; set; }
+
         protected override void Log(string message)
         {
-            if (HttpContext.Current.Request.IsLocal)
-            {
-                Response.WriteCss(message);    
-            }
+            if (HttpContext.Current.Request.IsLocal) Response.WriteCss(message);
         }
     }
 }

@@ -1,7 +1,5 @@
-namespace dotless.Core.Test.Specs.Functions
+﻿namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class ExtractFixture : SpecFixtureBase
     {
         [Test]
@@ -22,6 +20,7 @@ namespace dotless.Core.Test.Specs.Functions
 
             AssertLess(input, expected);
         }
+
         [Test]
         public void TestExtractFromSpaceSeparatedList()
         {

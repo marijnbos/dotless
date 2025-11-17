@@ -1,20 +1,17 @@
-namespace dotless.Core.Test.Specs
+﻿namespace dotless.Core.Test.Specs
 {
-    using System.Collections.Generic;
-    using NUnit.Framework;
-
     public class ExtendFixture : SpecFixtureBase
     {
         [Test]
         public void ExtendSelector()
         {
-            string input = @"nav ul:extend(.inline) {
+            var input = @"nav ul:extend(.inline) {
   background: blue;
 }
 .inline {
   color: red;
 }";
-            string expected = @"nav ul {
+            var expected = @"nav ul {
   background: blue;
 }
 .inline,
@@ -27,7 +24,7 @@ nav ul {
         [Test]
         public void ExtendRuleSet()
         {
-            string input = @"nav ul {
+            var input = @"nav ul {
   &:extend(.inline);
   background: blue;
 }
@@ -35,7 +32,7 @@ nav ul {
   color: red;
 }";
 
-            string expected = @"nav ul {
+            var expected = @"nav ul {
   background: blue;
 }
 .inline,
@@ -49,11 +46,11 @@ nav ul {
         [Test]
         public void ExtendMultiple()
         {
-            string input = @".e:extend(.f, .g) { background-color:green; }
+            var input = @".e:extend(.f, .g) { background-color:green; }
 .f { color: red; }
 .g { color: blue; }
 ";
-            string expected = @".e {
+            var expected = @".e {
   background-color: green;
 }
 .f,
@@ -71,7 +68,7 @@ nav ul {
         [Test]
         public void ExtendSelectorAll()
         {
-            string input = @".a.b.test,
+            var input = @".a.b.test,
 .test.c {
   color: orange;
 }
@@ -83,7 +80,7 @@ nav ul {
 
 .replacement:extend(.test all) {}";
 
-            string expected = @".a.b.test,
+            var expected = @".a.b.test,
 .test.c,
 .a.b.replacement,
 .replacement.c {
@@ -99,7 +96,7 @@ nav ul {
         [Test]
         public void IgnoreVariableSelector()
         {
-            string input = @".bucket {
+            var input = @".bucket {
   color: blue;
 }
 
@@ -109,30 +106,31 @@ nav ul {
 ";
 
 
-            string expected = @".bucket {
+            var expected = @".bucket {
   color: blue;
 }
 ";
-                AssertLess(input,expected);;
+            AssertLess(input, expected);
+            ;
         }
 
         [Test]
         public void ExtendInsideBodyRuleset()
         {
-            string input = @"
+            var input = @"
 div pre { color:red; }
 
 pre:hover,
 .some-class {
   &:extend(div pre);
 }";
-            string expected = @"div pre,
+            var expected = @"div pre,
 pre:hover,
 .some-class {
   color: red;
 }";
 
-            AssertLess(input,expected);
+            AssertLess(input, expected);
         }
 
         [Test]
@@ -149,7 +147,7 @@ pre:hover,
 .some-class {
   color: blue;
 }";
-            AssertLess(input,expected);
+            AssertLess(input, expected);
         }
 
         [Test]
@@ -246,7 +244,8 @@ pre:hover,
         }
 
         [Test]
-        public void ParentSelector() {
+        public void ParentSelector()
+        {
             var input = @"
 .btn-primary {
   color: white;
@@ -275,7 +274,8 @@ a:link {
         }
 
         [Test]
-        public void ParentSelectorWithMultipleOuterSelectors() {
+        public void ParentSelectorWithMultipleOuterSelectors()
+        {
             var input = @"
 .btn-primary {
   color: white;
@@ -307,7 +307,8 @@ a:visited {
         }
 
         [Test]
-        public void ExtendInMixinDoesNotCauseError() {
+        public void ExtendInMixinDoesNotCauseError()
+        {
             var input = @"
 .extension {
   color: red;
@@ -331,7 +332,8 @@ a:visited {
         }
 
         [Test]
-        public void ExtendInLoop() {
+        public void ExtendInLoop()
+        {
             var input = @"
 .clearfix() {
   &:before,
@@ -393,7 +395,8 @@ a:visited {
         }
 
         [Test]
-        public void PartialExtendMatchesExactSelectorElementsOnly() {
+        public void PartialExtendMatchesExactSelectorElementsOnly()
+        {
             var input = @"
 .btn-test {
   border-radius: 5px;
@@ -411,7 +414,8 @@ a:visited {
         }
 
         [Test]
-        public void MediaScopedPartialExtendMatchesExactSelectorElementsOnly() {
+        public void MediaScopedPartialExtendMatchesExactSelectorElementsOnly()
+        {
             var input = @"
 @media (screen) {
   .btn-test {
@@ -432,7 +436,7 @@ a:visited {
 
             AssertLess(input, expected);
         }
-		
+
 
         [Test]
         public void ExactExtendWithRuleDefinedInMediaBlock()
@@ -486,7 +490,8 @@ a:visited {
 
 
         [Test]
-        public void PartialExtendWithElementSelector() {
+        public void PartialExtendWithElementSelector()
+        {
             var input = @"
 ul li {
   list-style-type: none; 
@@ -504,7 +509,8 @@ ul .foo {
         }
 
         [Test]
-        public void MixinCallWithExtend() {
+        public void MixinCallWithExtend()
+        {
             var input = @"
 .test {
   color: orange;

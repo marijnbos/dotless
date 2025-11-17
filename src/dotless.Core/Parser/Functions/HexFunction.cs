@@ -1,10 +1,10 @@
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Exceptions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-
     public class HexFunction : NumberFunctionBase
     {
         protected override Node Eval(Env env, Number number, Node[] args)
@@ -12,7 +12,9 @@ namespace dotless.Core.Parser.Functions
             WarnNotSupportedByLessJS("hex(number)");
 
             if (!string.IsNullOrEmpty(number.Unit))
-                throw new ParsingException(string.Format("Expected unitless number in function 'hex', found {0}", number.ToCSS(env)), number.Location);
+                throw new ParsingException(
+                    string.Format("Expected unitless number in function 'hex', found {0}", number.ToCSS(env)),
+                    number.Location);
 
             number.Value = Clamp(number.Value, 255, 0);
 

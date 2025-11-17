@@ -1,8 +1,5 @@
-using System.Net;
-using dotless.Core.Abstractions;
 using dotless.Core.configuration;
 using dotless.Core.Parameters;
-using dotless.Core.Response;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace dotless.Core
@@ -11,10 +8,7 @@ namespace dotless.Core
     {
         protected override void RegisterParameterSource(IServiceCollection services, DotlessConfiguration configuration)
         {
-            if (!configuration.DisableParameters)
-            {
-                services.AddTransient<IParameterSource, QueryStringParameterSource>();
-            }
+            if (!configuration.DisableParameters) services.AddTransient<IParameterSource, QueryStringParameterSource>();
         }
     }
 }

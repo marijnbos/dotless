@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class MixinGuardsFixture : SpecFixtureBase
     {
         [Test]
@@ -770,7 +768,8 @@ namespace dotless.Core.Test.Specs
         }
 
         [Test]
-        public void DefaultFunctionInGuard() {
+        public void DefaultFunctionInGuard()
+        {
             var input = @"
 .mix(@i) when (@i > 0) {
   color: blue;
@@ -794,7 +793,8 @@ namespace dotless.Core.Test.Specs
         }
 
         [Test]
-        public void DefaultFunctionMatchesIfNothingElseDoes() {
+        public void DefaultFunctionMatchesIfNothingElseDoes()
+        {
             var input = @"
 // ............................................................
 // .for
@@ -832,7 +832,8 @@ namespace dotless.Core.Test.Specs
         }
 
         [Test]
-        public void DefaultFunctionDoesNotMatchIfSomethingElseDoes() {
+        public void DefaultFunctionDoesNotMatchIfSomethingElseDoes()
+        {
             var input = @"
 // ............................................................
 // .for

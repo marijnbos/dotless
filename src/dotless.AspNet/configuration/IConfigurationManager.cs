@@ -1,9 +1,9 @@
+using System.Configuration;
+
 namespace dotless.Core.configuration
 {
-    using System.Configuration;
-
     /// <summary>
-    ///  Provides access to config sections.
+    ///     Provides access to config sections.
     /// </summary>
     public interface IConfigurationManager
     {
@@ -11,7 +11,7 @@ namespace dotless.Core.configuration
     }
 
     /// <summary>
-    ///  Wraps <seealso cref="ConfigurationManager"/> for <seealso cref="IConfigurationManager"/> implementation.
+    ///     Wraps <seealso cref="ConfigurationManager" /> for <seealso cref="IConfigurationManager" /> implementation.
     /// </summary>
     public class ConfigurationManagerWrapper : IConfigurationManager
     {

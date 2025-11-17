@@ -1,15 +1,11 @@
-
-namespace dotless.Core.Test.Unit.Tokenizer
+﻿namespace dotless.Core.Test.Unit.Tokenizer
 {
-    using Core.Parser;
-    using NUnit.Framework;
-
     internal class TokenizerFixture
     {
         [Test]
         public void MatchSetsNodeIndex()
         {
-            var tok = new Tokenizer(0);
+            var tok = new Core.Parser.Tokenizer(0);
 
             var expression = "abc - def";
 

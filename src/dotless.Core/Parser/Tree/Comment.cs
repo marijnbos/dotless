@@ -1,16 +1,10 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+
 namespace dotless.Core.Parser.Tree
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-
     public class Comment : Node
     {
-        public string Value { get; set; }
-        public bool IsValidCss { get; set; }
-        public bool IsSpecialCss { get; set; }
-        public bool IsPreSelectorComment { get; set; }
-        private bool IsCSSHack { get; set; }
-
         public Comment(string value)
         {
             Value = value;
@@ -19,22 +13,24 @@ namespace dotless.Core.Parser.Tree
             IsCSSHack = value == "/**/" || value == "/*\\*/";
         }
 
-        protected override Node CloneCore() {
+        public string Value { get; set; }
+        public bool IsValidCss { get; set; }
+        public bool IsSpecialCss { get; set; }
+        public bool IsPreSelectorComment { get; set; }
+        private bool IsCSSHack { get; }
+
+        protected override Node CloneCore()
+        {
             return new Comment(Value);
         }
 
         public override void AppendCSS(Env env)
         {
-            if (IsReference || env.IsCommentSilent(IsValidCss, IsCSSHack, IsSpecialCss)) {
-                return;
-            }
+            if (IsReference || env.IsCommentSilent(IsValidCss, IsCSSHack, IsSpecialCss)) return;
 
             env.Output.Append(Value);
 
-            if (!IsCSSHack && IsPreSelectorComment)
-            {
-                env.Output.Append("\n");
-            }
+            if (!IsCSSHack && IsPreSelectorComment) env.Output.Append("\n");
         }
     }
 }

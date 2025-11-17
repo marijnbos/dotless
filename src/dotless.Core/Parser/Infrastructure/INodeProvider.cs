@@ -1,10 +1,10 @@
+using System.Collections.Generic;
+using dotless.Core.Importers;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Parser.Infrastructure
 {
-    using System.Collections.Generic;
-    using Importers;
-    using Nodes;
-    using Tree;
-
     public interface INodeProvider
     {
         Element Element(Combinator combinator, Node Value, NodeLocation location);
@@ -28,11 +28,16 @@ namespace dotless.Core.Parser.Infrastructure
         Script Script(string script, NodeLocation location);
         Paren Paren(Node node, NodeLocation location);
 
-        GuardedRuleset GuardedRuleset(NodeList<Selector> selectors, NodeList rules, Condition condition, NodeLocation location);
+        GuardedRuleset GuardedRuleset(NodeList<Selector> selectors, NodeList rules, Condition condition,
+            NodeLocation location);
 
         //mixins
-        MixinCall MixinCall(NodeList<Element> elements, List<NamedArgument> arguments, bool important, NodeLocation location);
-        MixinDefinition MixinDefinition(string name, NodeList<Rule> parameters, NodeList rules, Condition condition, bool variadic, NodeLocation location);
+        MixinCall MixinCall(NodeList<Element> elements, List<NamedArgument> arguments, bool important,
+            NodeLocation location);
+
+        MixinDefinition MixinDefinition(string name, NodeList<Rule> parameters, NodeList rules, Condition condition,
+            bool variadic, NodeLocation location);
+
         Condition Condition(Node left, string operation, Node right, bool negate, NodeLocation location);
 
         //directives
@@ -45,7 +50,7 @@ namespace dotless.Core.Parser.Infrastructure
 
         //expressions
         Expression Expression(NodeList expression, NodeLocation location);
- #if CSS3EXPERIMENTAL
+#if CSS3EXPERIMENTAL
         RepeatEntity RepeatEntity(Node value, Node repeatCount, int index);
 #endif
         Value Value(IEnumerable<Node> values, string important, NodeLocation location);

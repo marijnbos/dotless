@@ -1,13 +1,14 @@
+using System.IO.Compression;
+using dotless.Core.Abstractions;
+using dotless.Core.configuration;
+
 namespace dotless.Core.Response
 {
-    using Abstractions;
-    using System.IO.Compression;
-
     public class CssResponse : IResponse
     {
         public readonly IHttp Http;
 
-        public CssResponse(IHttp http, dotless.Core.configuration.DotlessConfiguration config)
+        public CssResponse(IHttp http, DotlessConfiguration config)
             : this(http, config.HandleWebCompression)
         {
         }
@@ -19,20 +20,13 @@ namespace dotless.Core.Response
         }
 
         /// <summary>
-        ///  Whether to handle the Accept-Encoding compression
+        ///     Whether to handle the Accept-Encoding compression
         /// </summary>
-        public bool IsCompressionHandledByResponse
-        {
-            get;
-            set;
-        }
+        public bool IsCompressionHandledByResponse { get; set; }
 
         public virtual void WriteHeaders()
         {
-            if (IsCompressionHandledByResponse)
-            {
-                HandleCompression();
-            }
+            if (IsCompressionHandledByResponse) HandleCompression();
 
             Http.Context.Response.ContentType = "text/css";
         }
@@ -43,29 +37,26 @@ namespace dotless.Core.Response
         }
 
         /// <summary>
-        ///  deal with the request accept encoding and add the necessary filter to the response
+        ///     deal with the request accept encoding and add the necessary filter to the response
         /// </summary>
         protected void HandleCompression()
         {
             var context = Http.Context;
 
             // load encodings from header
-            QValueList encodings = new QValueList(context.Request.Headers["Accept-Encoding"]);
+            var encodings = new QValueList(context.Request.Headers["Accept-Encoding"]);
 
             // get the types we can handle, can be accepted and
             // in the defined client preference
-            QValue preferred = encodings.FindPreferred("gzip", "deflate", "identity");
+            var preferred = encodings.FindPreferred("gzip", "deflate", "identity");
 
             // if none of the preferred values were found, but the
             // client can accept wildcard encodings, we'll default
             // to Gzip.
             if (preferred.IsEmpty && encodings.AcceptWildcard && encodings.Find("gzip").IsEmpty)
-            {
                 preferred = new QValue("gzip");
-            }
 
             if (preferred.Name != null)
-            {
                 // handle the preferred encoding
                 switch (preferred.Name.ToLowerInvariant())
                 {
@@ -81,7 +72,6 @@ namespace dotless.Core.Response
                     default:
                         break;
                 }
-            }
         }
     }
 }

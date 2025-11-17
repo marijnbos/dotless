@@ -1,21 +1,13 @@
+﻿using System.Collections.Generic;
+using dotless.Core.Importers;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text.RegularExpressions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Utils;
-    using Exceptions;
-    using Plugins;
-    using dotless.Core.Importers;
-
     public class Url : Node
     {
-        public Node Value { get; set; }
-        public List<string> ImportPaths { get; set; }
-        public IImporter Importer { get; set; }
-
         public Url(Node value, IImporter importer)
         {
             Importer = importer;
@@ -29,18 +21,19 @@ namespace dotless.Core.Parser.Tree
             Value = value;
         }
 
+        public Node Value { get; set; }
+        public List<string> ImportPaths { get; set; }
+        public IImporter Importer { get; set; }
+
         /// <summary>
-        ///  Gets the url value, unadjusted, as in the less
-        ///  If the url does not contain a text node this will return null
+        ///     Gets the url value, unadjusted, as in the less
+        ///     If the url does not contain a text node this will return null
         /// </summary>
         /// <returns></returns>
         public string GetUnadjustedUrl()
         {
             var textValue = Value as TextNode;
-            if (textValue != null)
-            {
-                return textValue.Value;
-            }
+            if (textValue != null) return textValue.Value;
 
             return null;
         }
@@ -55,10 +48,7 @@ namespace dotless.Core.Parser.Tree
 
         private TextNode AdjustUrlPath(TextNode textValue)
         {
-            if (Importer != null)
-            {
-                textValue.Value = Importer.AlterUrl(textValue.Value, ImportPaths);
-            }
+            if (Importer != null) textValue.Value = Importer.AlterUrl(textValue.Value, ImportPaths);
             return textValue;
         }
 
@@ -67,7 +57,8 @@ namespace dotless.Core.Parser.Tree
             return new Url(AdjustUrlPath(Value.Evaluate(env)), Importer);
         }
 
-        protected override Node CloneCore() {
+        protected override Node CloneCore()
+        {
             return new Url(Value.Clone(), Importer);
         }
 

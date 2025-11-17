@@ -1,9 +1,9 @@
+﻿using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public class HueFunction : HslColorFunctionBase
     {
         protected override Node EvalHsl(HslColor color)
@@ -15,10 +15,12 @@ namespace dotless.Core.Parser.Functions
         {
             WarnNotSupportedByLessJS("hue(color, number)");
 
-            color.Hue += number.Value/360d;
+            color.Hue += number.Value / 360d;
             return color.ToRgbColor();
         }
     }
 
-    public class SpinFunction : HueFunction { }
+    public class SpinFunction : HueFunction
+    {
+    }
 }

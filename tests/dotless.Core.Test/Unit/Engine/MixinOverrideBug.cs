@@ -1,15 +1,10 @@
-using System;
-
-namespace dotless.Core.Test.Unit.Engine
+﻿namespace dotless.Core.Test.Unit.Engine
 {
-    using NUnit.Framework;
-
     public class MixinOverrideBug : SpecFixtureBase
     {
         [Test]
         public void Mixin_override_stack_overflow()
         {
-
             var input = @"
 .button
 {

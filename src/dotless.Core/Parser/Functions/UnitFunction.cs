@@ -1,10 +1,10 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public class UnitFunction : Function
     {
         protected override Node Evaluate(Env env)
@@ -18,13 +18,9 @@ namespace dotless.Core.Parser.Functions
             if (Arguments.Count == 2)
             {
                 if (Arguments[1] is Keyword)
-                {
                     unit = ((Keyword)Arguments[1]).Value;
-                }
                 else
-                {
                     unit = Arguments[1].ToCSS(env);
-                }
             }
 
             return new Number(number.Value, unit);

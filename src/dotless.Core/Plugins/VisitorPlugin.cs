@@ -1,21 +1,11 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Plugins
 {
-    using System;
-    using Parser.Infrastructure.Nodes;
-    using Parser.Tree;
-    using dotless.Core.Parser.Infrastructure;
-
     public abstract class VisitorPlugin : IVisitorPlugin, IVisitor
     {
-        public Root Apply(Root tree)
-        {
-            Visit(tree);
-
-            return tree;
-        }
-
-        public abstract VisitorPluginType AppliesTo { get; }
-
         public Node Visit(Node node)
         {
             bool visitDeeper;
@@ -26,7 +16,14 @@ namespace dotless.Core.Plugins
             return node;
         }
 
-        public abstract Node Execute(Node node, out bool visitDeeper);
+        public Root Apply(Root tree)
+        {
+            Visit(tree);
+
+            return tree;
+        }
+
+        public abstract VisitorPluginType AppliesTo { get; }
 
         public virtual void OnPreVisiting(Env env)
         {
@@ -35,5 +32,7 @@ namespace dotless.Core.Plugins
         public virtual void OnPostVisiting(Env env)
         {
         }
+
+        public abstract Node Execute(Node node, out bool visitDeeper);
     }
 }

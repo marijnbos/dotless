@@ -1,9 +1,9 @@
+﻿using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public class SaturateFunction : HslColorFunctionBase
     {
         protected override Node EvalHsl(HslColor color)
@@ -13,7 +13,7 @@ namespace dotless.Core.Parser.Functions
 
         protected override Node EditHsl(HslColor color, Number number)
         {
-            color.Saturation += number.Value/100;
+            color.Saturation += number.Value / 100;
             return color.ToRgbColor();
         }
     }
@@ -26,14 +26,14 @@ namespace dotless.Core.Parser.Functions
         }
     }
 
-    public class SaturationFunction : SaturateFunction 
+    public class SaturationFunction : SaturateFunction
     {
         protected override Node EditHsl(HslColor color, Number number)
         {
-            WarnNotSupportedByLessJS("saturation(color, number)", "saturate(color, number) or its opposite desaturate(color, number),");
+            WarnNotSupportedByLessJS("saturation(color, number)",
+                "saturate(color, number) or its opposite desaturate(color, number),");
 
             return base.EditHsl(color, number);
         }
     }
-
 }

@@ -1,15 +1,14 @@
+using System.IO.Compression;
 using dotless.Core.Response;
 using Moq;
 using NUnit.Framework;
-using System.IO.Compression;
 
 namespace dotless.Test.Unit.Response
 {
-
     public class CssResponseFixture : HttpFixtureBase
     {
-        CssResponse CssResponse { get; set; }
-        CssResponse CompressedCssResponse { get; set; }
+        private CssResponse CssResponse { get; set; }
+        private CssResponse CompressedCssResponse { get; set; }
 
         [SetUp]
         public void Setup()
@@ -26,10 +25,7 @@ namespace dotless.Test.Unit.Response
         private void RunCompressedResponse(string acceptEncoding, bool include)
         {
             Headers.Clear();
-            if (include)
-            {
-                Headers.Add("Accept-Encoding", acceptEncoding);
-            }
+            if (include) Headers.Add("Accept-Encoding", acceptEncoding);
             CompressedCssResponse.WriteHeaders();
             CompressedCssResponse.WriteCss("");
         }
@@ -151,6 +147,5 @@ namespace dotless.Test.Unit.Response
             HttpResponse.Verify(r => r.Write(""), Times.Once());
             HttpResponse.VerifySet(r => r.Filter = It.IsAny<DeflateStream>(), Times.Never());
         }
-
     }
 }

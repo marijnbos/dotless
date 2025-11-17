@@ -1,21 +1,21 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net461</TargetFrameworks> 
+    <TargetFrameworks>net461</TargetFrameworks>
     <Company>dotless project</Company>
     <Product>dotless.Compiler</Product>
     <Copyright>Copyright © dotless 2010-2018</Copyright>
     <Version>0.0.0.1</Version>
-    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>    
-    <OutputType>Exe</OutputType>    
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.DotNet.Analyzers.Compatibility" Version="0.2.12-alpha" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.DotNet.Analyzers.Compatibility" Version="0.2.12-alpha" PrivateAssets="All"/>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\dotless.Core\dotless.Core.csproj" />
+    <ProjectReference Include="..\dotless.Core\dotless.Core.csproj"/>
   </ItemGroup>
 
 </Project>

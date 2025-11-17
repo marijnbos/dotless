@@ -1,21 +1,19 @@
+﻿using System.Linq;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using dotless.Core.Parser.Infrastructure.Nodes;
-    using dotless.Core.Parser.Infrastructure;
-
     public class KeyFrame : Ruleset
     {
-        public NodeList Identifiers { get; set; }
-
         public KeyFrame(NodeList identifiers, NodeList rules)
         {
             Identifiers = identifiers;
             Rules = rules;
         }
+
+        public NodeList Identifiers { get; set; }
 
         public override Node Evaluate(Env env)
         {
@@ -27,7 +25,7 @@ namespace dotless.Core.Parser.Tree
             return this;
         }
 
-        public override void Accept(Plugins.IVisitor visitor)
+        public override void Accept(IVisitor visitor)
         {
             Rules = VisitAndReplace(Rules, visitor);
         }
@@ -37,10 +35,7 @@ namespace dotless.Core.Parser.Tree
             env.Output.AppendMany(Identifiers, env.Compress ? "," : ", ");
 
             // Append pre comments as we out put each rule ourselves
-            if (Rules.PreComments)
-            {
-                env.Output.Append(Rules.PreComments);
-            }
+            if (Rules.PreComments) env.Output.Append(Rules.PreComments);
 
             AppendRules(env);
         }

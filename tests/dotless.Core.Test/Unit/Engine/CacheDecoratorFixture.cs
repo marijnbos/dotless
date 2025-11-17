@@ -1,12 +1,10 @@
+using System.Collections.Generic;
+using System.Linq;
+using dotless.Core.Cache;
+using Moq;
+
 namespace dotless.Core.Test.Unit.Engine
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using Core;
-    using Core.Cache;
-    using Moq;
-    using NUnit.Framework;
-
     public class CacheDecoratorFixture
     {
         protected Mock<ILessEngine> Engine { get; set; }
@@ -39,7 +37,10 @@ namespace dotless.Core.Test.Unit.Engine
             Cache.Setup(c => c.Exists(CacheKey)).Returns(() => Cached);
             Cache.Setup(c => c.Retrieve(CacheKey))
                 .Returns(() => Cached ? Css : "")
-                .Callback(() => { if (!Cached) Assert.Fail("not cached"); });
+                .Callback(() =>
+                {
+                    if (!Cached) Assert.Fail("not cached");
+                });
 
             CacheDecorator = new CacheDecorator(Engine.Object, Cache.Object);
         }
@@ -49,7 +50,7 @@ namespace dotless.Core.Test.Unit.Engine
         {
             CacheDecorator.TransformToCss(Less, FileName);
 
-            Cache.Verify(c=> c.Insert(CacheKey, It.IsAny<IEnumerable<string>>(), Css));
+            Cache.Verify(c => c.Insert(CacheKey, It.IsAny<IEnumerable<string>>(), Css));
         }
 
         [Test]
@@ -76,7 +77,8 @@ namespace dotless.Core.Test.Unit.Engine
 
             CacheDecorator.TransformToCss(Less, FileName);
 
-            Cache.Verify(c => c.Insert(CacheKey, It.Is<IEnumerable<string>>(i => Imports.All(s => i.Contains(s))), Css));
+            Cache.Verify(c =>
+                c.Insert(CacheKey, It.Is<IEnumerable<string>>(i => Imports.All(s => i.Contains(s))), Css));
         }
 
         [Test]
@@ -86,8 +88,7 @@ namespace dotless.Core.Test.Unit.Engine
 
             CacheDecorator.TransformToCss(Less, FileName);
 
-            Cache.Verify(c=> c.Retrieve(CacheKey));
+            Cache.Verify(c => c.Retrieve(CacheKey));
         }
-
     }
 }

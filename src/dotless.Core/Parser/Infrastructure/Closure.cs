@@ -1,8 +1,8 @@
+using System.Collections.Generic;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Parser.Infrastructure
 {
-    using System.Collections.Generic;
-    using Tree;
-
     public class Closure
     {
         public Ruleset Ruleset { get; set; }

@@ -1,11 +1,10 @@
 using System.Net;
+using dotless.Core.configuration;
+using dotless.Core.Parameters;
+using NUnit.Framework;
 
 namespace dotless.Test.Unit.Parameters
 {
-    using Core.configuration;
-    using Core.Parameters;
-    using NUnit.Framework;
-
     public class ParameterSourceFixture : HttpFixtureBase
     {
         [Test]
@@ -47,7 +46,7 @@ namespace dotless.Test.Unit.Parameters
         public void CanHandleNullEntries()
         {
             var queryStringParameterSource = new QueryStringParameterSource(Http.Object);
-            
+
             QueryString["hello"] = "world";
             QueryString[null] = "1234567890";
             QueryString["width"] = "15px";
@@ -61,7 +60,7 @@ namespace dotless.Test.Unit.Parameters
         public void AttackOnKey()
         {
             var queryStringParameterSource = new QueryStringParameterSource(Http.Object);
-            
+
             QueryString["a:1;c:expression(alert(1));b"] = "world";
 
             var dictionary = queryStringParameterSource.GetParameters();
@@ -73,7 +72,7 @@ namespace dotless.Test.Unit.Parameters
         public void AttackOnValue()
         {
             var queryStringParameterSource = new QueryStringParameterSource(WebRequestMethods.Http.Object);
-            
+
             QueryString["a"] = "world;b:expression(alert(2));c";
 
             var dictionary = queryStringParameterSource.GetParameters();
@@ -85,7 +84,7 @@ namespace dotless.Test.Unit.Parameters
         public void TestValidKeysAccepted()
         {
             var queryStringParameterSource = new QueryStringParameterSource(WebRequestMethods.Http.Object);
-            
+
             QueryString["a-b_--oilAB9_01"] = "world";
 
             var dictionary = queryStringParameterSource.GetParameters();
@@ -97,7 +96,7 @@ namespace dotless.Test.Unit.Parameters
         public void TestValidValuesAccepted()
         {
             var queryStringParameterSource = new QueryStringParameterSource(Http.Object);
-            
+
             QueryString["key1"] = "#fff";
             QueryString["key2"] = "#fff000";
             QueryString["key3"] = "red";

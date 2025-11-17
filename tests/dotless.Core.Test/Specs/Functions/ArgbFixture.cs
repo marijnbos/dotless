@@ -1,8 +1,5 @@
-namespace dotless.Core.Test.Specs.Functions
+﻿namespace dotless.Core.Test.Specs.Functions
 {
-    using System.Collections.Generic;
-    using NUnit.Framework;
-
     public class ArgbFixture : SpecFixtureBase
     {
         [Test]

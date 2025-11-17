@@ -1,7 +1,8 @@
+﻿using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-    using Color = Core.Parser.Tree.Color;
+    using Color = Color;
     using DrawingColor = System.Drawing.Color;
 
     public class ColorFixture : SpecFixtureBase
@@ -16,14 +17,15 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestToDrawingColor()
         {
-            Assert.That((DrawingColor) new Color(255d, 0d, 0d), Is.EqualTo(DrawingColor.FromArgb(255, 0, 0)));
-            Assert.That((DrawingColor) new Color(0d, 255d, 0d), Is.EqualTo(DrawingColor.FromArgb(0, 255, 0)));
-            Assert.That((DrawingColor) new Color(0d, 0d, 255d), Is.EqualTo(DrawingColor.FromArgb(0, 0, 255)));
-            Assert.That((DrawingColor) new Color(0d, 0d, 255d, 0.5d), Is.EqualTo(DrawingColor.FromArgb(128, 0, 0, 255)));
+            Assert.That((DrawingColor)new Color(255d, 0d, 0d), Is.EqualTo(DrawingColor.FromArgb(255, 0, 0)));
+            Assert.That((DrawingColor)new Color(0d, 255d, 0d), Is.EqualTo(DrawingColor.FromArgb(0, 255, 0)));
+            Assert.That((DrawingColor)new Color(0d, 0d, 255d), Is.EqualTo(DrawingColor.FromArgb(0, 0, 255)));
+            Assert.That((DrawingColor)new Color(0d, 0d, 255d, 0.5d), Is.EqualTo(DrawingColor.FromArgb(128, 0, 0, 255)));
         }
 
         [Test]
-        public void AcceptsColorKeywords() {
+        public void AcceptsColorKeywords()
+        {
             AssertExpression("red", "color(\"red\")");
             AssertExpression("green", "color(\"green\")");
             AssertExpression("blue", "color(\"blue\")");

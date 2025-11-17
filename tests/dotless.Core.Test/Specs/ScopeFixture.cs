@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class ScopeFixture : SpecFixtureBase
     {
         [Test]

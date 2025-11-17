@@ -1,7 +1,7 @@
+using dotless.Core.Abstractions;
+
 namespace dotless.Core.Loggers
 {
-    using Abstractions;
-
     public class AspNetTraceLogger : Logger
     {
         private readonly IHttp http;

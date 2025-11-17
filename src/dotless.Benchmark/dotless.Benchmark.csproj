@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net461</TargetFrameworks>    
+    <TargetFrameworks>net461</TargetFrameworks>
     <Company>dotless project</Company>
     <Product>dotless.Benchmark</Product>
     <Copyright>Copyright © dotless 2010-2012</Copyright>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\dotless.Core\dotless.Core.csproj" />
+    <ProjectReference Include="..\dotless.Core\dotless.Core.csproj"/>
   </ItemGroup>
 
   <ItemGroup>

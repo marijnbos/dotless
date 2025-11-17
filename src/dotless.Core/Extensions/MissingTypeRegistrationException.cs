@@ -1,10 +1,8 @@
 // Copyright (c) 2015 Kristian Hellang
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 
 namespace dotless.Core.Extensions
 {
@@ -17,6 +15,7 @@ namespace dotless.Core.Extensions
         }
 
         public Type ServiceType { get; }
+
         private static string GetFriendlyName(Type type)
         {
             if (type == typeof(int)) return "int";

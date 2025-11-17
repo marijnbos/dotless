@@ -1,23 +1,24 @@
+﻿using System.ComponentModel;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Plugins
 {
-    using Parser.Infrastructure.Nodes;
-    using Parser.Tree;
-    using Utils;
-    using System.ComponentModel;
-
-    [Description("Automatically spins all colors in a less file"), DisplayName("ColorSpin")]
+    [Description("Automatically spins all colors in a less file")]
+    [DisplayName("ColorSpin")]
     public class ColorSpinPlugin : VisitorPlugin
     {
-        public double Spin { get; set; }
-
         public ColorSpinPlugin(double spin)
         {
             Spin = spin;
         }
 
+        public double Spin { get; set; }
+
         public override VisitorPluginType AppliesTo
         {
-            get { return VisitorPluginType.AfterEvaluation; }
+            get => VisitorPluginType.AfterEvaluation;
         }
 
         public override Node Execute(Node node, out bool visitDeeper)
@@ -28,7 +29,7 @@ namespace dotless.Core.Plugins
             if (color == null) return node;
 
             var hslColor = HslColor.FromRgbColor(color);
-            hslColor.Hue += Spin/360.0d;
+            hslColor.Hue += Spin / 360.0d;
             var newColor = hslColor.ToRgbColor();
 
             return newColor.ReducedFrom<Color>(color);

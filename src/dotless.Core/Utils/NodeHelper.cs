@@ -1,11 +1,10 @@
+using System.Collections.Generic;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
 using dotless.Core.Parser.Tree;
 
 namespace dotless.Core.Utils
 {
-    using System.Collections.Generic;
-    using Parser.Infrastructure;
-    using Parser.Infrastructure.Nodes;
-
     internal class NodeHelper
     {
         public static void ExpandNodes<TNode>(Env env, NodeList rules)
@@ -34,9 +33,8 @@ namespace dotless.Core.Utils
         }
 
         public static void RecursiveExpandNodes<TNode>(Env env, Ruleset parentRuleset)
-        where TNode : Node
+            where TNode : Node
         {
-            
             env.Frames.Push(parentRuleset);
 
             for (var i = 0; i < parentRuleset.Rules.Count; i++)
@@ -61,10 +59,7 @@ namespace dotless.Core.Utils
                 else
                 {
                     var ruleset = node as Ruleset;
-                    if (ruleset != null && ruleset.Rules != null)
-                    {
-                        RecursiveExpandNodes<TNode>(env, ruleset);
-                    }
+                    if (ruleset != null && ruleset.Rules != null) RecursiveExpandNodes<TNode>(env, ruleset);
                 }
             }
 
@@ -75,21 +70,16 @@ namespace dotless.Core.Utils
             where TNode : Node
         {
             foreach (var node in rules)
-            {
                 if (node is TNode)
                 {
                     var expandedNodes = (IEnumerable<Node>)node.Evaluate(env);
 
-                    foreach (var expandedNode in expandedNodes)
-                    {
-                        yield return expandedNode;
-                    }
+                    foreach (var expandedNode in expandedNodes) yield return expandedNode;
                 }
                 else
                 {
                     yield return node;
                 }
-            }
         }
     }
 }

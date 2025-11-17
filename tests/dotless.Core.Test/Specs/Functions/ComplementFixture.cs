@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class ComplementFixture : SpecFixtureBase
     {
         [Test]
@@ -17,7 +15,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestComplementInfo()
         {
-            var complementInfo = "complement(color) is not supported by less.js, so this will work but not compile with other less implementations.";
+            var complementInfo =
+                "complement(color) is not supported by less.js, so this will work but not compile with other less implementations.";
 
             AssertExpressionLogMessage(complementInfo, "complement(#000)");
         }

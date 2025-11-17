@@ -1,11 +1,10 @@
+using dotless.Core;
+using dotless.Core.configuration;
 using dotless.TestFixtures;
+using NUnit.Framework;
 
 namespace dotless.Test.Unit
 {
-    using NUnit.Framework;
-    using Core;
-    using Core.configuration;
-
     public class HttpHandlerFixture : HttpFixtureBase
     {
         [Test]
@@ -37,7 +36,8 @@ namespace dotless.Test.Unit
         private static void CheckHttpHandlerType(bool expectedIsSessionAware)
         {
             var hdl = new LessCssHttpHandlerFactory().GetHandler();
-            Assert.That(hdl, expectedIsSessionAware ? Is.TypeOf<LessCssWithSessionHttpHandler>() : Is.TypeOf<LessCssHttpHandler>());
+            Assert.That(hdl,
+                expectedIsSessionAware ? Is.TypeOf<LessCssWithSessionHttpHandler>() : Is.TypeOf<LessCssHttpHandler>());
         }
     }
 }

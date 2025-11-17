@@ -1,8 +1,8 @@
+using System.IO;
+using System.Web;
+
 namespace dotless.Core.Input
 {
-    using System.Web;
-    using System.IO;
-
     public class AspRelativePathResolver : IPathResolver
     {
         public string GetFullPath(string path)

@@ -1,13 +1,10 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+
 namespace dotless.Core.Parser.Tree
 {
-    using System.Collections.Generic;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-
     public class Combinator : Node
     {
-        public string Value { get; set; }
-
         public Combinator(string value)
         {
             if (string.IsNullOrEmpty(value))
@@ -18,7 +15,10 @@ namespace dotless.Core.Parser.Tree
                 Value = value.Trim();
         }
 
-        protected override Node CloneCore() {
+        public string Value { get; set; }
+
+        protected override Node CloneCore()
+        {
             return new Combinator(Value);
         }
 
@@ -27,8 +27,10 @@ namespace dotless.Core.Parser.Tree
             env.Output.Append(GetValue(env));
         }
 
-        private string GetValue(Env env) {
-            switch (Value) {
+        private string GetValue(Env env)
+        {
+            switch (Value)
+            {
                 case "+":
                     return env.Compress ? "+" : " + ";
                 case "~":

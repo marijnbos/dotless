@@ -1,7 +1,8 @@
+﻿using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Test.Unit.Parser
 {
-    using NUnit.Framework;
-    using Color = Core.Parser.Tree.Color;
+    using Color = Color;
 
     public class ColorTests
     {

@@ -1,8 +1,7 @@
+using dotless.Core.Parser.Infrastructure;
+
 namespace dotless.Core.Test.Specs.Compression
 {
-    using NUnit.Framework;
-    using dotless.Core.Parser.Infrastructure;
-
     public class KeepFirstCommentFixture : SpecFixtureBase
     {
         [SetUp]

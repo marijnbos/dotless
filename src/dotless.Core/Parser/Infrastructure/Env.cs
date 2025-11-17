@@ -1,39 +1,23 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using dotless.Core.Loggers;
+using dotless.Core.Parser.Functions;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Plugins;
 using dotless.Core.Utils;
 
 namespace dotless.Core.Parser.Infrastructure
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Reflection;
-    using System.Text.RegularExpressions;
-    using Functions;
-    using Nodes;
-    using Plugins;
-    using Tree;
-    using dotless.Core.Loggers;
-
     public class Env
     {
-        private Dictionary<string, Type> _functionTypes;
-        private readonly List<IPlugin> _plugins;
+        private static readonly Dictionary<string, Type> CoreFunctions = GetCoreFunctions();
         private readonly List<Extender> _extensions;
-
-        public Stack<Ruleset> Frames { get; protected set; }
-        public bool Compress { get; set; }
-        public bool Debug { get; set; }
-        public Node Rule { get; set; }
-        public ILogger Logger { get; set; }
-        public Output Output { get; private set; }
-        public Stack<Media> MediaPath { get; private set; }
-        public List<Media> MediaBlocks { get; private set; }
-        [Obsolete("The Variable Redefines feature has been removed to align with less.js")]
-        public bool DisableVariableRedefines { get; set; }
-        [Obsolete("The Color Compression feature has been removed to align with less.js")]
-        public bool DisableColorCompression { get; set; }
-        public bool KeepFirstSpecialComment { get; set; }
-        public bool IsFirstSpecialCommentOutput { get; set; }
-        public Parser Parser { get; set; }
+        private readonly List<IPlugin> _plugins;
+        private Dictionary<string, Type> _functionTypes;
 
         public Env() : this(new Parser())
         {
@@ -43,11 +27,14 @@ namespace dotless.Core.Parser.Infrastructure
         {
         }
 
-        protected Env(Parser parser, Stack<Ruleset> frames, Dictionary<string, Type> functions) : this(frames, functions) {
+        protected Env(Parser parser, Stack<Ruleset> frames, Dictionary<string, Type> functions) : this(frames,
+            functions)
+        {
             Parser = parser;
         }
 
-        protected Env(Stack<Ruleset> frames, Dictionary<string, Type> functions) {
+        protected Env(Stack<Ruleset> frames, Dictionary<string, Type> functions)
+        {
             Frames = frames ?? new Stack<Ruleset>();
             Output = new Output(this);
             MediaPath = new Stack<Media>();
@@ -63,17 +50,55 @@ namespace dotless.Core.Parser.Infrastructure
                 AddCoreFunctions();
         }
 
+        public Stack<Ruleset> Frames { get; protected set; }
+        public bool Compress { get; set; }
+        public bool Debug { get; set; }
+        public Node Rule { get; set; }
+        public ILogger Logger { get; set; }
+        public Output Output { get; private set; }
+        public Stack<Media> MediaPath { get; private set; }
+        public List<Media> MediaBlocks { get; private set; }
+
+        [Obsolete("The Variable Redefines feature has been removed to align with less.js")]
+        public bool DisableVariableRedefines { get; set; }
+
+        [Obsolete("The Color Compression feature has been removed to align with less.js")]
+        public bool DisableColorCompression { get; set; }
+
+        public bool KeepFirstSpecialComment { get; set; }
+        public bool IsFirstSpecialCommentOutput { get; set; }
+        public Parser Parser { get; set; }
+
+        private Env Parent { get; set; }
+
+        private string EvaluatingVariable { get; set; }
+
+        private Env ClosureEnvironment { get; set; }
+
         /// <summary>
-        ///  Creates a new Env variable for the purposes of scope
+        ///     All the visitor plugins to use
         /// </summary>
-        [Obsolete("Argument is ignored as of version 1.4.3.0. Use the parameterless overload of CreateChildEnv instead.", false)]
+        public IEnumerable<IVisitorPlugin> VisitorPlugins
+        {
+            get => _plugins.OfType<IVisitorPlugin>();
+        }
+
+        //Keep track of media scoping for extenders
+        public Stack<Media> ExtendMediaScope { get; set; }
+
+        /// <summary>
+        ///     Creates a new Env variable for the purposes of scope
+        /// </summary>
+        [Obsolete(
+            "Argument is ignored as of version 1.4.3.0. Use the parameterless overload of CreateChildEnv instead.",
+            false)]
         public virtual Env CreateChildEnv(Stack<Ruleset> ruleset)
         {
             return CreateChildEnv();
         }
 
         /// <summary>
-        ///  Creates a new Env variable for the purposes of scope
+        ///     Creates a new Env variable for the purposes of scope
         /// </summary>
         public virtual Env CreateChildEnv()
         {
@@ -87,42 +112,35 @@ namespace dotless.Core.Parser.Infrastructure
             };
         }
 
-        private Env Parent { get; set; }
-
         /// <summary>
-        ///  Creates a new Env variable for the purposes of scope
+        ///     Creates a new Env variable for the purposes of scope
         /// </summary>
-        public virtual Env CreateVariableEvaluationEnv(string variableName) {
+        public virtual Env CreateVariableEvaluationEnv(string variableName)
+        {
             var env = CreateChildEnv();
             env.EvaluatingVariable = variableName;
             return env;
         }
 
-        private string EvaluatingVariable { get; set; }
+        public bool IsEvaluatingVariable(string variableName)
+        {
+            if (string.Equals(variableName, EvaluatingVariable, StringComparison.InvariantCulture)) return true;
 
-        public bool IsEvaluatingVariable(string variableName) {
-            if (string.Equals(variableName, EvaluatingVariable, StringComparison.InvariantCulture)) {
-                return true;
-            }
-
-            if (Parent != null) {
-                return Parent.IsEvaluatingVariable(variableName);
-            }
+            if (Parent != null) return Parent.IsEvaluatingVariable(variableName);
 
             return false;
         }
 
-        public virtual Env CreateChildEnvWithClosure(Closure closure) {
+        public virtual Env CreateChildEnvWithClosure(Closure closure)
+        {
             var env = CreateChildEnv();
             env.Rule = Rule;
-            env.ClosureEnvironment = new Env(new Stack<Ruleset>(closure.Context), this._functionTypes);
+            env.ClosureEnvironment = new Env(new Stack<Ruleset>(closure.Context), _functionTypes);
             return env;
         }
 
-        private Env ClosureEnvironment { get; set; }
-
         /// <summary>
-        ///  Adds a plugin to this Env
+        ///     Adds a plugin to this Env
         /// </summary>
         public void AddPlugin(IPlugin plugin)
         {
@@ -130,41 +148,26 @@ namespace dotless.Core.Parser.Infrastructure
 
             _plugins.Add(plugin);
 
-            IFunctionPlugin functionPlugin = plugin as IFunctionPlugin;
+            var functionPlugin = plugin as IFunctionPlugin;
             if (functionPlugin != null)
-            {
-                foreach(KeyValuePair<string, Type> function in functionPlugin.GetFunctions())
+                foreach (var function in functionPlugin.GetFunctions())
                 {
-                    string functionName = function.Key.ToLowerInvariant();
+                    var functionName = function.Key.ToLowerInvariant();
 
                     if (_functionTypes.ContainsKey(functionName))
                     {
-                        string message = string.Format("Function '{0}' already exists in environment but is added by plugin {1}",
+                        var message = string.Format(
+                            "Function '{0}' already exists in environment but is added by plugin {1}",
                             functionName, plugin.GetName());
                         throw new InvalidOperationException(message);
                     }
 
                     AddFunction(functionName, function.Value);
-                 }
-            }
+                }
         }
 
         /// <summary>
-        ///  All the visitor plugins to use
-        /// </summary>
-        public IEnumerable<IVisitorPlugin> VisitorPlugins
-        {
-            get
-            {
-                return _plugins.OfType<IVisitorPlugin>();
-            }
-        }
-
-        //Keep track of media scoping for extenders
-        public Stack<Media> ExtendMediaScope { get; set; }
-
-        /// <summary>
-        ///  Returns whether the comment should be silent
+        ///     Returns whether the comment should be silent
         /// </summary>
         /// <param name="isDoubleStarComment"></param>
         /// <returns></returns>
@@ -186,7 +189,7 @@ namespace dotless.Core.Parser.Infrastructure
         }
 
         /// <summary>
-        ///  Finds the first scoped variable with this name
+        ///     Finds the first scoped variable with this name
         /// </summary>
         public Rule FindVariable(string name)
         {
@@ -194,7 +197,7 @@ namespace dotless.Core.Parser.Infrastructure
         }
 
         /// <summary>
-        ///  Finds the first scoped variable matching the name, using Rule as the current rule to work backwards from
+        ///     Finds the first scoped variable matching the name, using Rule as the current rule to work backwards from
         /// </summary>
         public Rule FindVariable(string name, Node rule)
         {
@@ -208,17 +211,11 @@ namespace dotless.Core.Parser.Infrastructure
             }
 
             Rule result = null;
-            if (Parent != null) {
-                result = Parent.FindVariable(name, rule);
-            }
+            if (Parent != null) result = Parent.FindVariable(name, rule);
 
-            if (result != null) {
-                return result;
-            }
+            if (result != null) return result;
 
-            if (ClosureEnvironment != null) {
-                return ClosureEnvironment.FindVariable(name, rule);
-            }
+            if (ClosureEnvironment != null) return ClosureEnvironment.FindVariable(name, rule);
 
             return null;
         }
@@ -230,49 +227,42 @@ namespace dotless.Core.Parser.Infrastructure
         }
 
         /// <summary>
-        ///  Finds the first Ruleset matching the selector argument that inherits from or is of type TRuleset (pass this as Ruleset if
-        ///  you are trying to find ANY Ruleset that matches the selector)
+        ///     Finds the first Ruleset matching the selector argument that inherits from or is of type TRuleset (pass this as
+        ///     Ruleset if
+        ///     you are trying to find ANY Ruleset that matches the selector)
         /// </summary>
         public IEnumerable<Closure> FindRulesets(Selector selector)
         {
             var matchingRuleSets = Frames
                 .Reverse()
                 .SelectMany(frame => frame.Find<Ruleset>(this, selector, null))
-                .Where(matchedClosure => {
-                        if (!Frames.Any(frame => frame.IsEqualOrClonedFrom(matchedClosure.Ruleset)))
-                            return true;
+                .Where(matchedClosure =>
+                {
+                    if (!Frames.Any(frame => frame.IsEqualOrClonedFrom(matchedClosure.Ruleset)))
+                        return true;
 
-                        var mixinDef = matchedClosure.Ruleset as MixinDefinition;
-                        if (mixinDef != null)
-                            return mixinDef.Condition != null;
+                    var mixinDef = matchedClosure.Ruleset as MixinDefinition;
+                    if (mixinDef != null)
+                        return mixinDef.Condition != null;
 
-                        return false;
-                    }).ToList();
+                    return false;
+                }).ToList();
 
-            if (matchingRuleSets.Any())
-            {
-                return matchingRuleSets;
-            }
+            if (matchingRuleSets.Any()) return matchingRuleSets;
 
             if (Parent != null)
             {
                 var parentRulesets = Parent.FindRulesets(selector);
-                if (parentRulesets != null)
-                {
-                    return parentRulesets;
-                }
+                if (parentRulesets != null) return parentRulesets;
             }
 
-            if (ClosureEnvironment != null)
-            {
-                return ClosureEnvironment.FindRulesets(selector);
-            }
+            if (ClosureEnvironment != null) return ClosureEnvironment.FindRulesets(selector);
 
             return null;
         }
 
         /// <summary>
-        ///  Adds a Function to this Env object
+        ///     Adds a Function to this Env object
         /// </summary>
         public void AddFunction(string name, Type type)
         {
@@ -283,7 +273,7 @@ namespace dotless.Core.Parser.Infrastructure
         }
 
         /// <summary>
-        ///  Given an assembly, adds all the dotless Functions in that assembly into this Env.
+        ///     Given an assembly, adds all the dotless Functions in that assembly into this Env.
         /// </summary>
         public void AddFunctionsFromAssembly(Assembly assembly)
         {
@@ -294,14 +284,14 @@ namespace dotless.Core.Parser.Infrastructure
             AddFunctionsToRegistry(functions);
         }
 
-        private void AddFunctionsToRegistry(IEnumerable<KeyValuePair<string, Type>> functions) {
-            foreach (var func in functions) {
-                AddFunction(func.Key, func.Value);
-            }
+        private void AddFunctionsToRegistry(IEnumerable<KeyValuePair<string, Type>> functions)
+        {
+            foreach (var func in functions) AddFunction(func.Key, func.Value);
         }
 
-        private static Dictionary<string, Type> GetFunctionsFromAssembly(Assembly assembly) {
-            var functionType = typeof (Function);
+        private static Dictionary<string, Type> GetFunctionsFromAssembly(Assembly assembly)
+        {
+            var functionType = typeof(Function);
 
             return assembly
                 .GetTypes()
@@ -311,20 +301,20 @@ namespace dotless.Core.Parser.Infrastructure
                 .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
         }
 
-        private static Dictionary<string, Type> GetCoreFunctions() {
+        private static Dictionary<string, Type> GetCoreFunctions()
+        {
             var functions = GetFunctionsFromAssembly(Assembly.GetExecutingAssembly());
-            functions["%"] = typeof (CFormatString);
+            functions["%"] = typeof(CFormatString);
             return functions;
         }
 
-        private static readonly Dictionary<string, Type> CoreFunctions = GetCoreFunctions();
-
-        private void AddCoreFunctions() {
+        private void AddCoreFunctions()
+        {
             _functionTypes = new Dictionary<string, Type>(CoreFunctions);
         }
 
         /// <summary>
-        ///  Given a function name, returns a new Function matching that name.
+        ///     Given a function name, returns a new Function matching that name.
         /// </summary>
         public virtual Function GetFunction(string name)
         {
@@ -353,7 +343,7 @@ namespace dotless.Core.Parser.Infrastructure
 
             yield return new KeyValuePair<string, Type>(name, t);
 
-            if(name.Contains("-"))
+            if (name.Contains("-"))
                 yield return new KeyValuePair<string, Type>(name.Replace("-", ""), t);
         }
 
@@ -362,37 +352,39 @@ namespace dotless.Core.Parser.Infrastructure
             foreach (var extending in extends.Exact)
             {
                 Extender match = null;
-                if ((match = _extensions.OfType<ExactExtender>().FirstOrDefault(e => e.BaseSelector.ToString().Trim() == extending.ToString().Trim())) == null)
+                if ((match = _extensions.OfType<ExactExtender>()
+                        .FirstOrDefault(e => e.BaseSelector.ToString().Trim() == extending.ToString().Trim())) == null)
                 {
                     match = new ExactExtender(extending, extends);
                     _extensions.Add(match);
                 }
 
-                match.AddExtension(selector,env);
+                match.AddExtension(selector, env);
             }
 
             foreach (var extending in extends.Partial)
             {
                 Extender match = null;
-                if ((match = _extensions.OfType<PartialExtender>().FirstOrDefault(e => e.BaseSelector.ToString().Trim() == extending.ToString().Trim())) == null)
+                if ((match = _extensions.OfType<PartialExtender>().FirstOrDefault(e =>
+                        e.BaseSelector.ToString().Trim() == extending.ToString().Trim())) == null)
                 {
                     match = new PartialExtender(extending, extends);
                     _extensions.Add(match);
                 }
 
-                match.AddExtension(selector,env);
+                match.AddExtension(selector, env);
             }
 
-            if (Parent != null) {
-                Parent.AddExtension(selector, extends, env);
-            }
+            if (Parent != null) Parent.AddExtension(selector, extends, env);
         }
 
-        public void RegisterExtensionsFrom(Env child) {
+        public void RegisterExtensionsFrom(Env child)
+        {
             _extensions.AddRange(child._extensions);
         }
 
-        public IEnumerable<Extender> FindUnmatchedExtensions() {
+        public IEnumerable<Extender> FindUnmatchedExtensions()
+        {
             return _extensions.Where(e => !e.IsMatched);
         }
 
@@ -400,23 +392,22 @@ namespace dotless.Core.Parser.Infrastructure
         {
             if (ExtendMediaScope.Any())
             {
-                var mediaScopedExtensions = ExtendMediaScope.Select(media => media.FindExactExtension(selection)).FirstOrDefault(result => result != null);
-                if (mediaScopedExtensions != null) {
-                    return mediaScopedExtensions;
-                }
+                var mediaScopedExtensions = ExtendMediaScope.Select(media => media.FindExactExtension(selection))
+                    .FirstOrDefault(result => result != null);
+                if (mediaScopedExtensions != null) return mediaScopedExtensions;
             }
 
-            return _extensions.OfType<ExactExtender>().FirstOrDefault(e => e.BaseSelector.ToString().Trim() == selection);
+            return _extensions.OfType<ExactExtender>()
+                .FirstOrDefault(e => e.BaseSelector.ToString().Trim() == selection);
         }
 
         public PartialExtender[] FindPartialExtensions(Context selection)
         {
             if (ExtendMediaScope.Any())
             {
-                var mediaScopedExtensions = ExtendMediaScope.Select(media => media.FindPartialExtensions(selection)).FirstOrDefault(result => result.Any());
-                if (mediaScopedExtensions != null) {
-                    return mediaScopedExtensions;
-                }
+                var mediaScopedExtensions = ExtendMediaScope.Select(media => media.FindPartialExtensions(selection))
+                    .FirstOrDefault(result => result.Any());
+                if (mediaScopedExtensions != null) return mediaScopedExtensions;
             }
 
             return _extensions.OfType<PartialExtender>()
@@ -429,13 +420,13 @@ namespace dotless.Core.Parser.Infrastructure
         {
             if (ExtendMediaScope.Any())
             {
-                var mediaScopedExtensions = ExtendMediaScope.Select(media => media.FindPartialExtensions(selection)).FirstOrDefault(result => result.Any());
-                if (mediaScopedExtensions != null) {
-                    return mediaScopedExtensions;
-                }
+                var mediaScopedExtensions = ExtendMediaScope.Select(media => media.FindPartialExtensions(selection))
+                    .FirstOrDefault(result => result.Any());
+                if (mediaScopedExtensions != null) return mediaScopedExtensions;
             }
 
-            return _extensions.OfType<PartialExtender>().Where(e => selection.Contains(e.BaseSelector.ToString().Trim())).ToArray();
+            return _extensions.OfType<PartialExtender>()
+                .Where(e => selection.Contains(e.BaseSelector.ToString().Trim())).ToArray();
         }
 
         public override string ToString()

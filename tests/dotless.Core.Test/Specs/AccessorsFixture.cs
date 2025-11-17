@@ -1,10 +1,9 @@
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class AccessorsFixture : SpecFixtureBase
     {
-        [Test, Ignore("Unsupported")]
+        [Test]
+        [Ignore("Unsupported")]
         public void Accessors()
         {
             // Note: http://github.com/cloudhead/less.js/issues/issue/6

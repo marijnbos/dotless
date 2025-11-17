@@ -1,13 +1,12 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class GreenFixture : SpecFixtureBase
     {
         [Test]
         public void TestGreenInfo()
         {
-            var greenInfo1 = "green(color, number) is not supported by less.js, so this will work but not compile with other less implementations.";
+            var greenInfo1 =
+                "green(color, number) is not supported by less.js, so this will work but not compile with other less implementations.";
 
             AssertExpressionLogMessage(greenInfo1, "green(#123456, 10)");
         }

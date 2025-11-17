@@ -1,20 +1,20 @@
+﻿using System;
+using System.IO;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using System;
-    using System.IO;
-    using Exceptions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public class DataUriFunction : Function
     {
         protected override Node Evaluate(Env env)
         {
             var filename = GetDataUriFilename();
-            string base64 = ConvertFileToBase64(filename);
-            string mimeType = GetMimeType(filename);
+            var base64 = ConvertFileToBase64(filename);
+            var mimeType = GetMimeType(filename);
 
             return new TextNode(string.Format("url(\"data:{0};base64,{1}\")", mimeType, base64));
         }
@@ -32,7 +32,8 @@ namespace dotless.Core.Parser.Functions
             var filename = ((Quoted)filenameNode).Value;
 
             Guard.Expect(!(filename.StartsWith("http://") || filename.StartsWith("https://")),
-                string.Format("Invalid filename passed to data-uri '{0}'. Filename must be a local file", filename), Location);
+                string.Format("Invalid filename passed to data-uri '{0}'. Filename must be a local file", filename),
+                Location);
 
             return filename;
         }
@@ -48,8 +49,10 @@ namespace dotless.Core.Parser.Functions
             {
                 // this is more general than just a check to see whether the file exists
                 // it could fail for other reasons like security permissions
-                throw new ParsingException(String.Format("Data-uri function could not read file '{0}'", filename), e, Location);
+                throw new ParsingException(string.Format("Data-uri function could not read file '{0}'", filename), e,
+                    Location);
             }
+
             return base64;
         }
 
@@ -58,7 +61,7 @@ namespace dotless.Core.Parser.Functions
             if (Arguments.Count > 1)
             {
                 Guard.ExpectNode<Quoted>(Arguments[0], this, Location);
-                var mimeType = ((Quoted) Arguments[0]).Value;
+                var mimeType = ((Quoted)Arguments[0]).Value;
 
                 if (mimeType.IndexOf(';') > -1)
                     mimeType = mimeType.Split(';')[0];

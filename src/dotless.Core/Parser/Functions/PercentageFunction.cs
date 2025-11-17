@@ -1,10 +1,9 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Parser.Functions
 {
-    using Exceptions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-
     public class PercentageFunction : NumberFunctionBase
     {
         protected override Node Eval(Env env, Number number, Node[] args)

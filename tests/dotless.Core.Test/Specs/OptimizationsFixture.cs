@@ -1,14 +1,11 @@
 namespace dotless.Core.Test.Specs
 {
-    using Core.Parser;
-    using NUnit.Framework;
-
     public class OptimizationsFixture : SpecFixtureBase
     {
         [Test]
         public void DontStripComments()
         {
-            string input = @"
+            var input = @"
 /*
  *
  * Multiline Comment
@@ -29,7 +26,7 @@ namespace dotless.Core.Test.Specs
         [Test]
         public void Optimization0LeavesBlankLinesInComments()
         {
-            string input = @"
+            var input = @"
 /*
 
  * Multiline Comment
@@ -47,7 +44,7 @@ namespace dotless.Core.Test.Specs
         [Test]
         public void Optimization1DoesNotRemoveWhitespaceLinesFromComments()
         {
-            string input = @"
+            var input = @"
 /*
 
  * Multiline Comment

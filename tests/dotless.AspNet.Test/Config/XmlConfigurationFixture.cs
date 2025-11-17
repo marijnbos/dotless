@@ -1,25 +1,27 @@
+using System.Configuration;
+using System.Xml;
+using dotless.Core.configuration;
+using NUnit.Framework;
+
 namespace dotless.Test.Config
 {
-    using System.Xml;
-    using NUnit.Framework;
-    using Core.configuration;
-    using System;
-    using System.Configuration;
-
     public class XmlConfigurationFixture
     {
         [Test]
         public void CheckSessionMode()
         {
-            Assert.That(LoadConfig(@"<dotless sessionMode=""enabled""/>").SessionMode, Is.EqualTo(DotlessSessionStateMode.Enabled));
+            Assert.That(LoadConfig(@"<dotless sessionMode=""enabled""/>").SessionMode,
+                Is.EqualTo(DotlessSessionStateMode.Enabled));
             Assert.That(LoadConfig(@"<dotless />").SessionMode, Is.EqualTo(DotlessSessionStateMode.Disabled));
-            Assert.That(LoadConfig(@"<dotless sessionMode=""QueryParam""/>").SessionMode, Is.EqualTo(DotlessSessionStateMode.QueryParam));
+            Assert.That(LoadConfig(@"<dotless sessionMode=""QueryParam""/>").SessionMode,
+                Is.EqualTo(DotlessSessionStateMode.QueryParam));
         }
 
         [Test]
         public void DefaultHttpExpiryInMinutes()
         {
-            Assert.That(LoadConfig(@"<dotless />").HttpExpiryInMinutes, Is.EqualTo(DotlessConfiguration.DefaultHttpExpiryInMinutes));
+            Assert.That(LoadConfig(@"<dotless />").HttpExpiryInMinutes,
+                Is.EqualTo(DotlessConfiguration.DefaultHttpExpiryInMinutes));
         }
 
         [Test]
@@ -28,10 +30,11 @@ namespace dotless.Test.Config
             Assert.That(LoadConfig(@"<dotless httpExpiryInMinutes=""5""/>").HttpExpiryInMinutes, Is.EqualTo(5));
         }
 
-        [Test]        
+        [Test]
         public void ShouldThrowOnEmptySessionParamName()
         {
-            Assert.Throws<ConfigurationErrorsException>(()=> LoadConfig(@"<dotless sessionMode=""queryParam"" sessionQueryParamName=""""/>"));
+            Assert.Throws<ConfigurationErrorsException>(() =>
+                LoadConfig(@"<dotless sessionMode=""queryParam"" sessionQueryParamName=""""/>"));
         }
 
         private DotlessConfiguration LoadConfig(string xml)

@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class AbsFixture : SpecFixtureBase
     {
         [Test]
@@ -16,7 +14,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void AbsInfo()
         {
-            var absInfo = "abs(number) is not supported by less.js, so this will work but not compile with other less implementations.";
+            var absInfo =
+                "abs(number) is not supported by less.js, so this will work but not compile with other less implementations.";
 
             AssertExpressionLogMessage(absInfo, "abs(3)");
         }

@@ -1,9 +1,9 @@
 using dotless.Core;
 using dotless.Core.Abstractions;
 using dotless.Core.Cache;
-using dotless.Core.Response;
 using dotless.Core.configuration;
 using dotless.Core.Parameters;
+using dotless.Core.Response;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
@@ -62,7 +62,7 @@ namespace dotless.Test.Config
 
             var handler1 = serviceLocator.GetService<HandlerImpl>();
             var handler2 = serviceLocator.GetService<HandlerImpl>();
-          
+
             Assert.That(handler1, Is.Not.EqualTo(handler2));
 
             var http1 = handler1.Http;
@@ -106,6 +106,7 @@ namespace dotless.Test.Config
             var aspEngine = (CacheDecorator)engine;
             Assert.That(aspEngine.Underlying, Is.TypeOf<LessEngine>());
         }
+
         [Test]
         public void IfWebOptionSetButCachedIsFalseEngineIsLessEngine()
         {

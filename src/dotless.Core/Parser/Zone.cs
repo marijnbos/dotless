@@ -1,10 +1,7 @@
+﻿using System.Linq;
+
 namespace dotless.Core.Parser
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-
     public class Zone
     {
         public Zone(NodeLocation location)
@@ -17,10 +14,7 @@ namespace dotless.Core.Parser
             var input = location.Source;
             var index = location.Index;
 
-            if (index > input.Length)
-            {
-                index = input.Length;
-            }
+            if (index > input.Length) index = input.Length;
 
             int lineNumber, position;
             GetLineNumber(location, out lineNumber, out position);
@@ -35,6 +29,13 @@ namespace dotless.Core.Parser
             Extract = new Extract(lines, lineNumber);
         }
 
+        public int LineNumber { get; set; }
+        public int Position { get; set; }
+        public Extract Extract { get; set; }
+        public string Message { get; set; }
+        public string FileName { get; set; }
+        public Zone CallZone { get; set; }
+
         public static int GetLineNumber(NodeLocation location)
         {
             int lineNumber, position;
@@ -47,10 +48,7 @@ namespace dotless.Core.Parser
             var input = location.Source;
             var index = location.Index;
 
-            if (location.Index > input.Length)
-            {
-                index = input.Length;
-            }
+            if (location.Index > input.Length) index = input.Length;
 
             var first = input.Substring(0, index);
 
@@ -58,13 +56,6 @@ namespace dotless.Core.Parser
             lineNumber = first.Count(c => c == '\n');
             position = index - start;
         }
-
-        public int LineNumber { get; set; }
-        public int Position { get; set; }
-        public Extract Extract { get; set; }
-        public string Message { get; set; }
-        public string FileName { get; set; }
-        public Zone CallZone { get; set; }
     }
 
     public class Extract

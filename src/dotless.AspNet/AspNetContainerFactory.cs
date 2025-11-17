@@ -1,14 +1,14 @@
+using dotless.Core.Abstractions;
+using dotless.Core.Cache;
+using dotless.Core.configuration;
+using dotless.Core.Input;
+using dotless.Core.Loggers;
+using dotless.Core.Parameters;
+using dotless.Core.Response;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace dotless.Core
 {
-    using Microsoft.Extensions.DependencyInjection;
-    using Abstractions;
-    using Cache;
-    using Input;
-    using Loggers;
-    using Parameters;
-    using Response;
-    using configuration;
-
     public class AspNetContainerFactory : ContainerFactory
     {
         protected new void RegisterServices(IServiceCollection services, DotlessConfiguration configuration)
@@ -27,7 +27,6 @@ namespace dotless.Core
 
         private void RegisterWebServices(IServiceCollection services, DotlessConfiguration configuration)
         {
-
             services.AddTransient<IClock, Clock>();
             services.AddTransient<IHttp, Http>();
             services.AddTransient<HandlerImpl>();

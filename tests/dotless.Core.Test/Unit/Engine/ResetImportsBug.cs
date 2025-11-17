@@ -1,22 +1,23 @@
+﻿using dotless.Core.configuration;
+using dotless.Core.Input;
+using dotless.Core.Loggers;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+
 namespace dotless.Core.Test.Unit.Engine
 {
-    using Core;
-    using dotless.Core.configuration;
-    using dotless.Core.Input;
-    using dotless.Core.Loggers;
-    using Microsoft.Extensions.DependencyInjection;
-    using Moq;
-    using NUnit.Framework;
-
     public class ResetImportsBug
     {
         private const string BaseFileName = "../base";
+
         private const string BaseFile = @"
 .mixin {
     color: red;
 }
 ";
+
         private const string File1Name = "file1";
+
         private const string File1 = @"
 @import (reference) ""../base"";
 
@@ -24,7 +25,9 @@ namespace dotless.Core.Test.Unit.Engine
     .mixin;
 }
 ";
+
         private const string File2Name = "file2";
+
         private const string File2 = @"
 @import (reference) ""../base"";
 

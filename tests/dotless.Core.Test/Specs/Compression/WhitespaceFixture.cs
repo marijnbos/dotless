@@ -2,8 +2,6 @@
 
 namespace dotless.Core.Test.Specs.Compression
 {
-    using NUnit.Framework;
-
     [TestFixture]
     public class WhitespaceFixture : CompressedSpecFixtureBase
     {
@@ -23,7 +21,8 @@ white;
 .whitespace { color : white; }
 ";
 
-            var expected = ".whitespace{color:white}.whitespace{color:white}.whitespace{color:white}.whitespace{color:white}.whitespace{color:white}";
+            var expected =
+                ".whitespace{color:white}.whitespace{color:white}.whitespace{color:white}.whitespace{color:white}.whitespace{color:white}";
 
             AssertLess(input, expected);
         }

@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class PercentageFixture : SpecFixtureBase
     {
         [Test]
@@ -19,7 +17,8 @@ namespace dotless.Core.Test.Specs.Functions
         public void TestPercentageChecksTypes()
         {
             AssertExpressionError("Expected number in function 'percentage', found #ccc", 11, "percentage(#ccc)");
-            AssertExpressionError("Expected number in function 'percentage', found 'string'", 11, "percentage('string')");
+            AssertExpressionError("Expected number in function 'percentage', found 'string'", 11,
+                "percentage('string')");
         }
     }
 }

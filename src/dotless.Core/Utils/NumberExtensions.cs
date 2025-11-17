@@ -1,7 +1,7 @@
+using dotless.Core.Parser.Tree;
+
 namespace dotless.Core.Utils
 {
-    using Parser.Tree;
-
     public static class NumberExtensions
     {
         public static double Normalize(this Number value)

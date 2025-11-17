@@ -1,10 +1,5 @@
-using System.Collections.Generic;
-using dotless.Core.Exceptions;
-
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class SelectorsFixture : SpecFixtureBase
     {
         [Test]
@@ -463,7 +458,6 @@ td input {
         [Test]
         public void NestedCombinedSelector()
         {
-
             var input = @"
 #parentRuleSet {
   .selector1.selector2 { position: fixed; }
@@ -480,7 +474,6 @@ td input {
         [Test]
         public void DynamicSelectors()
         {
-
             var input = @"
 @a: 2;
 a:nth-child(@a) {
@@ -594,7 +587,7 @@ a:nth-child(2) {
   line-height: 40px;
   margin: 0 auto;
 }";
-            AssertLess(input,expected);
+            AssertLess(input, expected);
         }
 
         [Test]
@@ -705,7 +698,7 @@ a:nth-child(2) {
 }";
             AssertLessUnchanged(input);
         }
-        
+
         [Test]
         public void MixedCaseAttributeSelector()
         {
@@ -738,7 +731,8 @@ img[imgType=""sort""] {
         }
 
         [Test]
-        public void ParentSelectorWithVariableInterpolation() {
+        public void ParentSelectorWithVariableInterpolation()
+        {
             var input = @"
 .test {
   @var: 1;
@@ -757,7 +751,8 @@ img[imgType=""sort""] {
         }
 
         [Test]
-        public void ParentSelectorWithVariableInterpolationIsCallable() {
+        public void ParentSelectorWithVariableInterpolationIsCallable()
+        {
             var input = @"
 .test {
   @var: 1;

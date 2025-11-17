@@ -1,15 +1,11 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Plugins;
-
     public class Element : Node
     {
-        public Combinator Combinator { get; set; }
-        public string Value { get; set; }
-        public Node NodeValue { get; set; }
-
         public Element(Combinator combinator, string textValue) : this(combinator)
         {
             Value = textValue.Trim();
@@ -18,19 +14,19 @@ namespace dotless.Core.Parser.Tree
         public Element(Combinator combinator, Node value) : this(combinator)
         {
             if (value is TextNode textValue && !(value is Quoted))
-            {
                 Value = textValue.Value.Trim();
-            }
             else
-            {
                 NodeValue = value;
-            }
         }
 
         private Element(Combinator combinator)
         {
             Combinator = combinator ?? new Combinator("");
         }
+
+        public Combinator Combinator { get; set; }
+        public string Value { get; set; }
+        public Node NodeValue { get; set; }
 
         public override Node Evaluate(Env env)
         {
@@ -41,16 +37,15 @@ namespace dotless.Core.Parser.Tree
                 return new Element(Combinator, newNodeValue)
                     .ReducedFrom<Element>(this);
             }
-            else
-                return this;
+
+            return this;
         }
 
-        protected override Node CloneCore() {
-            if (NodeValue != null) {
-                return new Element((Combinator) Combinator.Clone(), NodeValue.Clone());
-            }
+        protected override Node CloneCore()
+        {
+            if (NodeValue != null) return new Element((Combinator)Combinator.Clone(), NodeValue.Clone());
 
-            return new Element((Combinator) Combinator.Clone(), Value);
+            return new Element((Combinator)Combinator.Clone(), Value);
         }
 
         public override void AppendCSS(Env env)
@@ -60,15 +55,11 @@ namespace dotless.Core.Parser.Tree
                 .Push();
 
             if (NodeValue != null)
-            {
                 env.Output.Append(NodeValue)
                     .Trim();
-            }
             else
-            {
                 env.Output.Append(Value);
-            }
-            
+
             env.Output
                 .PopAndAppend();
         }
@@ -80,8 +71,9 @@ namespace dotless.Core.Parser.Tree
             NodeValue = VisitAndReplace(NodeValue, visitor, true);
         }
 
-        internal Element Clone() {
-            return new Element(Combinator) { Value = Value, NodeValue = NodeValue};
+        internal Element Clone()
+        {
+            return new Element(Combinator) { Value = Value, NodeValue = NodeValue };
         }
     }
 }

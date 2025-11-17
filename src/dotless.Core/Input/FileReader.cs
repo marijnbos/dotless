@@ -1,11 +1,9 @@
+using System.IO;
+
 namespace dotless.Core.Input
 {
-    using System.IO;
-
     public class FileReader : IFileReader
     {
-        public IPathResolver PathResolver { get; set; }
-
         public FileReader() : this(new RelativePathResolver())
         {
         }
@@ -14,6 +12,8 @@ namespace dotless.Core.Input
         {
             PathResolver = pathResolver;
         }
+
+        public IPathResolver PathResolver { get; set; }
 
         public byte[] GetBinaryFileContents(string fileName)
         {
@@ -36,6 +36,9 @@ namespace dotless.Core.Input
             return File.Exists(fileName);
         }
 
-        public bool UseCacheDependencies { get { return true; } }
+        public bool UseCacheDependencies
+        {
+            get => true;
+        }
     }
 }

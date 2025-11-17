@@ -1,20 +1,15 @@
+using System.Collections.Generic;
+using System.Linq;
+using dotless.Core.Exceptions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Tree
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using Exceptions;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Utils;
-    using Plugins;
-
     public class MixinCall : Node
     {
-        public List<NamedArgument> Arguments { get; set; }
-        public Selector Selector { get; set; }
-        public bool Important { get; set; }
-
         public MixinCall(NodeList<Element> elements, List<NamedArgument> arguments, bool important)
         {
             Important = important;
@@ -22,7 +17,12 @@ namespace dotless.Core.Parser.Tree
             Arguments = arguments;
         }
 
-        protected override Node CloneCore() {
+        public List<NamedArgument> Arguments { get; set; }
+        public Selector Selector { get; set; }
+        public bool Important { get; set; }
+
+        protected override Node CloneCore()
+        {
             return new MixinCall(
                 new NodeList<Element>(Selector.Elements.Select(e => e.Clone())),
                 Arguments,
@@ -60,12 +60,10 @@ namespace dotless.Core.Parser.Tree
             {
                 var ruleset = (MixinDefinition)closure.Ruleset;
                 var matchType = ruleset.MatchArguments(Arguments, env);
-                if (matchType == MixinMatch.ArgumentMismatch)
-                {
-                    continue;
-                }
+                if (matchType == MixinMatch.ArgumentMismatch) continue;
 
-                if (matchType == MixinMatch.Default) {
+                if (matchType == MixinMatch.Default)
+                {
                     defaults.Add(closure);
                     foundDefaultMatches = true;
 
@@ -74,10 +72,7 @@ namespace dotless.Core.Parser.Tree
 
                 foundMatches = true;
 
-                if (matchType == MixinMatch.GuardFail)
-                {
-                    continue;
-                }
+                if (matchType == MixinMatch.GuardFail) continue;
 
                 foundExactMatches = true;
 
@@ -92,16 +87,20 @@ namespace dotless.Core.Parser.Tree
                 }
             }
 
-            if (!foundExactMatches && foundDefaultMatches) {
-                foreach (var closure in defaults) {
-                    try {
+            if (!foundExactMatches && foundDefaultMatches)
+            {
+                foreach (var closure in defaults)
+                    try
+                    {
                         var closureEnvironment = env.CreateChildEnvWithClosure(closure);
-                        var ruleset = (MixinDefinition) closure.Ruleset;
+                        var ruleset = (MixinDefinition)closure.Ruleset;
                         rules.AddRange(ruleset.Evaluate(Arguments, closureEnvironment).Rules);
-                    } catch (ParsingException e) {
+                    }
+                    catch (ParsingException e)
+                    {
                         throw new ParsingException(e.Message, e.Location, Location);
                     }
-                }
+
                 foundMatches = true;
             }
 
@@ -111,7 +110,8 @@ namespace dotless.Core.Parser.Tree
 
                 foreach (var closure in regularRulesets)
                 {
-                    if (closure.Ruleset.Rules != null) {
+                    if (closure.Ruleset.Rules != null)
+                    {
                         var nodes = (NodeList)closure.Ruleset.Rules.Clone();
                         NodeHelper.ExpandNodes<MixinCall>(env, nodes);
 
@@ -129,18 +129,15 @@ namespace dotless.Core.Parser.Tree
 
             if (!foundMatches)
             {
-                var message = String.Format("No matching definition was found for `{0}({1})`",
-                                            Selector.ToCSS(env).Trim(),
-                                            Arguments.Select(a => a.Value.ToCSS(env)).JoinStrings(env.Compress ? "," : ", "));
+                var message = string.Format("No matching definition was found for `{0}({1})`",
+                    Selector.ToCSS(env).Trim(),
+                    Arguments.Select(a => a.Value.ToCSS(env)).JoinStrings(env.Compress ? "," : ", "));
                 throw new ParsingException(message, Location);
             }
 
             rules.Accept(new ReferenceVisitor(IsReference));
 
-            if (Important)
-            {
-                return MakeRulesImportant(rules);
-            }
+            if (Important) return MakeRulesImportant(rules);
 
             return rules;
         }
@@ -149,10 +146,7 @@ namespace dotless.Core.Parser.Tree
         {
             Selector = VisitAndReplace(Selector, visitor);
 
-            foreach (var a in Arguments)
-            {
-                a.Value = VisitAndReplace(a.Value, visitor);
-            }
+            foreach (var a in Arguments) a.Value = VisitAndReplace(a.Value, visitor);
         }
 
         private Ruleset MakeRulesetImportant(Ruleset ruleset)
@@ -164,25 +158,26 @@ namespace dotless.Core.Parser.Tree
         {
             var importantRules = new NodeList();
             foreach (var node in rules)
-            {
                 if (node is MixinCall)
                 {
                     var original = (MixinCall)node;
-                    importantRules.Add(new MixinCall(original.Selector.Elements, new List<NamedArgument>(original.Arguments), true).ReducedFrom<MixinCall>(node));
+                    importantRules.Add(
+                        new MixinCall(original.Selector.Elements, new List<NamedArgument>(original.Arguments), true)
+                            .ReducedFrom<MixinCall>(node));
                 }
                 else if (node is Rule)
                 {
-                    importantRules.Add(MakeRuleImportant((Rule) node));
+                    importantRules.Add(MakeRuleImportant((Rule)node));
                 }
                 else if (node is Ruleset)
                 {
-                    importantRules.Add(MakeRulesetImportant((Ruleset) node));
+                    importantRules.Add(MakeRulesetImportant((Ruleset)node));
                 }
                 else
                 {
                     importantRules.Add(node);
                 }
-            }
+
             return importantRules;
         }
 
@@ -191,8 +186,8 @@ namespace dotless.Core.Parser.Tree
             var valueNode = rule.Value;
             var value = valueNode as Value;
             value = value != null
-                        ? new Value(value.Values, "!important").ReducedFrom<Value>(value)
-                        : new Value(new NodeList {valueNode}, "!important");
+                ? new Value(value.Values, "!important").ReducedFrom<Value>(value)
+                : new Value(new NodeList { valueNode }, "!important");
 
             var importantRule = new Rule(rule.Name, value).ReducedFrom<Rule>(rule);
             return importantRule;

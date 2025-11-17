@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class MixinsArgsFixture : SpecFixtureBase
     {
         [Test]
@@ -86,7 +84,7 @@ namespace dotless.Core.Test.Specs
             AssertLess(input, expected);
         }
 
-		[Test]
+        [Test]
         public void MixinCallWithSemiColonSeparator()
         {
             // MixinsArgsTwoArgs_with_semi_colon_separator tests the a MixinDefinition will support semicolon-separated arguments while this
@@ -108,10 +106,10 @@ namespace dotless.Core.Test.Specs
         }
 
         [Test]
-		public void MixinsArgsTwoArgs_with_semi_colon_separator()
-		{
-			var input =
-				@"
+        public void MixinsArgsTwoArgs_with_semi_colon_separator()
+        {
+            var input =
+                @"
 .mixin (@a: 1px; @b: 50%) {
   width: @a * 5;
   height: @b - 1%;
@@ -128,8 +126,8 @@ namespace dotless.Core.Test.Specs
 }
 ";
 
-			var expected =
-				@"
+            var expected =
+                @"
 .two-args {
   color: blue;
   width: 10px;
@@ -138,8 +136,8 @@ namespace dotless.Core.Test.Specs
 }
 ";
 
-			AssertLess(input, expected);
-		}
+            AssertLess(input, expected);
+        }
 
 
         [Test]
@@ -737,12 +735,39 @@ body {
             AssertLess(input, expected);
         }
 
+        [Test]
+        public void NamedArguments()
+        {
+            var input = @"
+#gradient {
+  .horizontal(@start-color, @end-color) {
+    color: @start-color;
+    background-color: @end-color;
+  }
+}
+
+.test {
+  #gradient > .horizontal(@start-color: rgba(0,0,0,.5); @end-color: rgba(0,0,0,.0001));
+}
+";
+
+            var expected = @"
+.test {
+  color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.0001);
+}";
+
+            AssertLess(input, expected);
+        }
+
         #region GitHub issue 408
+
         /// <summary>
-        /// This is the failure case reported at https://github.com/dotless/dotless/issues/408
+        ///     This is the failure case reported at https://github.com/dotless/dotless/issues/408
         /// </summary>
         [Test]
-        public void ExpressionArguments() {
+        public void ExpressionArguments()
+        {
             var input = @"@tilebasewidth : 130px;
 @tilemargin: 10px;
 
@@ -765,10 +790,11 @@ body {
         }
 
         /// <summary>
-        /// This case actually worked before, too. Included here to ensure that fixing one case doesn't break another.
+        ///     This case actually worked before, too. Included here to ensure that fixing one case doesn't break another.
         /// </summary>
         [Test]
-        public void ExpressionArguments2() {
+        public void ExpressionArguments2()
+        {
             var input = @"@tilebasewidth : 130px;
 @tilemargin: 10px;
 
@@ -791,10 +817,11 @@ body {
         }
 
         /// <summary>
-        /// This case actually worked before, too. Included here to ensure that fixing one case doesn't break another.
+        ///     This case actually worked before, too. Included here to ensure that fixing one case doesn't break another.
         /// </summary>
         [Test]
-        public void ExpressionArguments3() {
+        public void ExpressionArguments3()
+        {
             var input = @"@tilebasewidth : 130px;
 @tilemargin: 10px;
 
@@ -815,30 +842,7 @@ body {
 
             AssertLess(input, expected);
         }
+
         #endregion
-
-        [Test]
-        public void NamedArguments() {
-            var input = @"
-#gradient {
-  .horizontal(@start-color, @end-color) {
-    color: @start-color;
-    background-color: @end-color;
-  }
-}
-
-.test {
-  #gradient > .horizontal(@start-color: rgba(0,0,0,.5); @end-color: rgba(0,0,0,.0001));
-}
-";
-
-            var expected = @"
-.test {
-  color: rgba(0, 0, 0, 0.5);
-  background-color: rgba(0, 0, 0, 0.0001);
-}";
-
-            AssertLess(input, expected);
-        }
     }
 }

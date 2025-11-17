@@ -1,7 +1,7 @@
+using System.Web;
+
 namespace dotless.Core.Input
 {
-    using System.Web;
-
     public class AspServerPathResolver : IPathResolver
     {
         public string GetFullPath(string path)

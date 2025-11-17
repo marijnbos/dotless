@@ -1,7 +1,5 @@
 namespace dotless.Core.Test.Specs.Functions
 {
-    using NUnit.Framework;
-
     public class LightnessFixture : SpecFixtureBase
     {
         [Test]
@@ -20,7 +18,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestEditLightnessInfo()
         {
-            var info1 = "lightness(color, number) is not supported by less.js, so this will work but not compile with other less implementations." +
+            var info1 =
+                "lightness(color, number) is not supported by less.js, so this will work but not compile with other less implementations." +
                 @" You may want to consider using lighten(color, number) or its opposite darken(color, number), which does the same thing and is supported.";
 
             AssertExpressionLogMessage(info1, "lightness(blue, 23)");
@@ -84,8 +83,10 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestEditLightnessTestsTypes()
         {
-            AssertExpressionError("Expected color in function 'lightness', found \"foo\"", 10, "lightness(\"foo\", 10%)");
-            AssertExpressionError("Expected number in function 'lightness', found \"foo\"", 16, "lightness(#fff, \"foo\")");
+            AssertExpressionError("Expected color in function 'lightness', found \"foo\"", 10,
+                "lightness(\"foo\", 10%)");
+            AssertExpressionError("Expected number in function 'lightness', found \"foo\"", 16,
+                "lightness(#fff, \"foo\")");
         }
 
         [Test]
@@ -100,7 +101,8 @@ namespace dotless.Core.Test.Specs.Functions
         [Test]
         public void TestDarknessInsideGradient()
         {
-            AssertExpression("-webkit-linear-gradient(top, white 0%, #ededed 100%)", "-webkit-linear-gradient(top, white 0%, darken(#fff, 7%) 100%)");
+            AssertExpression("-webkit-linear-gradient(top, white 0%, #ededed 100%)",
+                "-webkit-linear-gradient(top, white 0%, darken(#fff, 7%) 100%)");
         }
 
         [Test]

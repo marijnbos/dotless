@@ -1,16 +1,15 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Web.Caching;
+using dotless.Core.Abstractions;
+using dotless.Core.Input;
+
 namespace dotless.Core.Cache
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Web.Caching;
-    using Abstractions;
-    using Input;
-
     public class HttpCache : ICache
     {
         private readonly IHttp _http;
         private readonly IFileReader _reader;
-        public IPathResolver PathResolver { get; set; }
 
         public HttpCache(IHttp http, IPathResolver pathResolver, IFileReader reader)
         {
@@ -18,6 +17,8 @@ namespace dotless.Core.Cache
             PathResolver = pathResolver;
             _reader = reader;
         }
+
+        public IPathResolver PathResolver { get; set; }
 
         public void Insert(string cacheKey, IEnumerable<string> fileDependancies, string css)
         {
@@ -47,7 +48,7 @@ namespace dotless.Core.Cache
             return (string)GetCache()[filename];
         }
 
-        private Cache GetCache()
+        private System.Web.Caching.Cache GetCache()
         {
             return _http.Context.Cache;
         }

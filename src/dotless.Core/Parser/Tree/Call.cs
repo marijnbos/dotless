@@ -1,17 +1,13 @@
 using System;
+using System.Linq;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
 
 namespace dotless.Core.Parser.Tree
 {
-    using System.Linq;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Plugins;
-
     public class Call : Node
     {
-        public string Name { get; set; }
-        public NodeList<Node> Arguments { get; set; }
-
         public Call(string name, NodeList<Node> arguments)
         {
             Name = name;
@@ -22,16 +18,17 @@ namespace dotless.Core.Parser.Tree
         {
         }
 
-        protected override Node CloneCore() {
-            return new Call(Name, (NodeList<Node>) Arguments.Clone());
+        public string Name { get; set; }
+        public NodeList<Node> Arguments { get; set; }
+
+        protected override Node CloneCore()
+        {
+            return new Call(Name, (NodeList<Node>)Arguments.Clone());
         }
 
         public override Node Evaluate(Env env)
         {
-            if (env == null)
-            {
-                throw new ArgumentNullException("env");
-            }
+            if (env == null) throw new ArgumentNullException("env");
 
             var args = Arguments.Select(a => a.Evaluate(env));
 
@@ -45,7 +42,7 @@ namespace dotless.Core.Parser.Tree
             }
 
             env.Output.Push();
-            
+
             env.Output
                 .Append(Name)
                 .Append("(")

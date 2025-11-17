@@ -1,14 +1,13 @@
+using dotless.Core.Utils;
+
 namespace dotless.Core.Test.Unit.Engine
 {
-    using NUnit.Framework;
-    using dotless.Core.Utils;
     public class PathAggregatorBug
     {
-        
         [Test]
         public void StringExtension_AggregatePath_CantEscapeToParentDirectory()
         {
-            var foo = new [] { @"..\site.less" };
+            var foo = new[] { @"..\site.less" };
             var aggregatePaths = foo.AggregatePaths(@"C:\dir\");
 
             // Even most of Windows accepts the forward slash as a path separator
@@ -19,7 +18,7 @@ namespace dotless.Core.Test.Unit.Engine
         [Test]
         public void StringExtension_AggregatePath_CantGoUpMultipleLevels()
         {
-            var foo = new [] { @"../../site.less" };
+            var foo = new[] { @"../../site.less" };
             var aggregatePaths = foo.AggregatePaths(@"C:\dir\");
 
             Assert.Equals(@"../../site.less", aggregatePaths);
@@ -37,7 +36,7 @@ namespace dotless.Core.Test.Unit.Engine
         [Test]
         public void StringExtension_AggregatePath_WillFixParentDeclarationIfPossible()
         {
-            var foo = new[] {@"/site/../something.less"};
+            var foo = new[] { @"/site/../something.less" };
             var aggregatePaths = foo.AggregatePaths(@"C:\dir\");
 
             Assert.Equals("/something.less", aggregatePaths);

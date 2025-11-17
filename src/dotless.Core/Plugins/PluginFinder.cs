@@ -1,17 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+
 namespace dotless.Core.Plugins
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Reflection;
-    using System.IO;
-    using System.ComponentModel;
-
     public static class PluginFinder
     {
         /// <summary>
-        ///  Gets a plugins name
+        ///     Gets a plugins name
         /// </summary>
         public static string GetName(this IPlugin plugin)
         {
@@ -19,7 +18,7 @@ namespace dotless.Core.Plugins
         }
 
         /// <summary>
-        ///  Gets a plugins description
+        ///     Gets a plugins description
         /// </summary>
         public static string GetDescription(this IPlugin plugin)
         {
@@ -27,59 +26,55 @@ namespace dotless.Core.Plugins
         }
 
         /// <summary>
-        ///  Gets a plugins description from its type
+        ///     Gets a plugins description from its type
         /// </summary>
         public static string GetDescription(Type pluginType)
         {
-            DescriptionAttribute description = pluginType
+            var description = pluginType
                 .GetCustomAttributes(typeof(DescriptionAttribute), true)
                 .FirstOrDefault() as DescriptionAttribute;
 
             if (description != null)
                 return description.Description;
-            else
-                return "No Description";
+            return "No Description";
         }
 
         /// <summary>
-        ///  Gets a plugins name from its type
+        ///     Gets a plugins name from its type
         /// </summary>
         public static string GetName(Type pluginType)
         {
-            DisplayNameAttribute name = pluginType
+            var name = pluginType
                 .GetCustomAttributes(typeof(DisplayNameAttribute), true)
                 .FirstOrDefault() as DisplayNameAttribute;
 
             if (name != null)
                 return name.DisplayName;
-            else
-                return pluginType.Name;
+            return pluginType.Name;
         }
 
         /// <summary>
-        ///  Gets plugin configurators for all plugins, optionally scanning referenced assemblies and
-        ///  a plugins folder underneath the executing assembly
+        ///     Gets plugin configurators for all plugins, optionally scanning referenced assemblies and
+        ///     a plugins folder underneath the executing assembly
         /// </summary>
         /// <param name="scanPluginsFolder">Look for a plugins folder and if exists, load plugins from it</param>
         /// <returns></returns>
         public static IEnumerable<IPluginConfigurator> GetConfigurators(bool scanPluginsFolder)
         {
-            List<IEnumerable<IPluginConfigurator>> pluginConfigurators = new List<IEnumerable<IPluginConfigurator>>();
+            var pluginConfigurators = new List<IEnumerable<IPluginConfigurator>>();
 
             pluginConfigurators.Add(GetConfigurators(Assembly.GetAssembly(typeof(PluginFinder))));
 
             if (scanPluginsFolder)
             {
-                string assemblyLocation = Assembly.GetEntryAssembly().Location;
-                string pluginsFolder = Path.Combine(Path.GetDirectoryName(assemblyLocation), "plugins");
+                var assemblyLocation = Assembly.GetEntryAssembly().Location;
+                var pluginsFolder = Path.Combine(Path.GetDirectoryName(assemblyLocation), "plugins");
 
                 if (Directory.Exists(pluginsFolder))
                 {
-                    DirectoryInfo pluginsFolderDirectoryInfo = new DirectoryInfo(pluginsFolder);
-                    foreach(FileInfo pluginAssembly in pluginsFolderDirectoryInfo.GetFiles("*.dll"))
-                    {
+                    var pluginsFolderDirectoryInfo = new DirectoryInfo(pluginsFolder);
+                    foreach (var pluginAssembly in pluginsFolderDirectoryInfo.GetFiles("*.dll"))
                         pluginConfigurators.Add(GetConfigurators(Assembly.LoadFile(pluginAssembly.FullName)));
-                    }
                 }
             }
 
@@ -87,27 +82,27 @@ namespace dotless.Core.Plugins
         }
 
         /// <summary>
-        ///  Gets plugin configurators for every plugin in an assembly
+        ///     Gets plugin configurators for every plugin in an assembly
         /// </summary>
         /// <param name="assembly"></param>
         /// <returns></returns>
         public static IEnumerable<IPluginConfigurator> GetConfigurators(Assembly assembly)
         {
-            IEnumerable<Type> types = assembly.GetTypes().Where(
-                type => !type.IsAbstract && !type.IsGenericType && !type.IsInterface);
+            var types = assembly.GetTypes().Where(type => !type.IsAbstract && !type.IsGenericType && !type.IsInterface);
 
-            IEnumerable<IPluginConfigurator> pluginConfigurators = types
+            var pluginConfigurators = types
                 .Where(type => typeof(IPluginConfigurator).IsAssignableFrom(type))
-                .Select(type => (IPluginConfigurator)type.GetConstructor(new Type[] {}).Invoke(new object[]{}));
+                .Select(type => (IPluginConfigurator)type.GetConstructor(new Type[] { }).Invoke(new object[] { }));
 
-            IEnumerable<Type> pluginsConfigurated = pluginConfigurators.Select(pluginConfigurator => pluginConfigurator.Configurates);
+            var pluginsConfigurated = pluginConfigurators.Select(pluginConfigurator => pluginConfigurator.Configurates);
 
-            Type genericPluginConfiguratorType = typeof(GenericPluginConfigurator<>);
+            var genericPluginConfiguratorType = typeof(GenericPluginConfigurator<>);
 
-            IEnumerable<IPluginConfigurator> plugins = types
+            var plugins = types
                 .Where(type => typeof(IPlugin).IsAssignableFrom(type))
                 .Where(type => !pluginsConfigurated.Contains(type))
-                .Select(type => (IPluginConfigurator)Activator.CreateInstance(genericPluginConfiguratorType.MakeGenericType(type)));
+                .Select(type =>
+                    (IPluginConfigurator)Activator.CreateInstance(genericPluginConfiguratorType.MakeGenericType(type)));
 
             return plugins.Union(pluginConfigurators);
         }

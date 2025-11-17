@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Net;
+using System.Reflection;
 using dotless.Core;
 using NUnit.Framework;
 using NUnit.Framework.Interfaces;
-using System.Reflection;
-using System.Net;
-using System.IO.Compression;
 
 namespace dotless.CompatibilityTests
 {
@@ -21,7 +21,8 @@ namespace dotless.CompatibilityTests
             DeleteDifferencesDirectory();
         }
 
-        [Test, TestCaseSource("LoadTestCases")]
+        [Test]
+        [TestCaseSource("LoadTestCases")]
         public void TestCompatiblity(TestPath path)
         {
             var less = File.ReadAllText(path.Less);
@@ -36,7 +37,7 @@ namespace dotless.CompatibilityTests
                 Dump(path.ExpectedCss, expectedCss);
             }
 
-            Assert.That(css, Is.EqualTo(expectedCss).Using<string>( new Comparison<string>(CompareOutput)));
+            Assert.That(css, Is.EqualTo(expectedCss).Using(CompareOutput));
         }
 
         private int CompareOutput(string actual, string expected)
@@ -96,20 +97,18 @@ namespace dotless.CompatibilityTests
                 var client = new WebClient();
                 client.UseDefaultCredentials = true;
 
-                IWebProxy defaultProxy = WebRequest.DefaultWebProxy;
+                var defaultProxy = WebRequest.DefaultWebProxy;
                 if (defaultProxy != null)
                 {
                     defaultProxy.Credentials = CredentialCache.DefaultCredentials;
                     client.Proxy = defaultProxy;
                 }
-             
+
                 client.DownloadFile(archiveUri, lessJsArchiveFile);
             }
 
             if (!Directory.Exists(lessJsArchiveFolder))
-            {
                 ZipFile.ExtractToDirectory(lessJsArchiveFile, lessJsArchiveFolder);
-            }
 
             // return first folder in the extracted folder
             var directories = Directory.GetDirectories(lessJsArchiveFolder);
@@ -124,10 +123,7 @@ namespace dotless.CompatibilityTests
         {
             var testCase = new TestCaseData(path).SetName(path.TestName);
 
-            if (ignores.ContainsKey(path.Ignore))
-            {
-                testCase.Ignore(ignores[path.Ignore] ?? "From ignore.txt");
-            }
+            if (ignores.ContainsKey(path.Ignore)) testCase.Ignore(ignores[path.Ignore] ?? "From ignore.txt");
 
             return testCase;
         }
@@ -144,7 +140,7 @@ namespace dotless.CompatibilityTests
             var dir = ConfigurationManager.AppSettings["differencesDirectory"];
             try
             {
-                Directory.Delete(dir, recursive: true);
+                Directory.Delete(dir, true);
             }
             catch (DirectoryNotFoundException)
             {

@@ -6,6 +6,16 @@ namespace dotless.Core.configuration
     {
         internal static IConfigurationManager _configurationManager;
 
+        public static IConfigurationManager ConfigurationManager
+        {
+            get => _configurationManager ?? (_configurationManager = new ConfigurationManagerWrapper());
+            set
+            {
+                if (value == null) throw new ArgumentNullException("value");
+                _configurationManager = value;
+            }
+        }
+
         public DotlessConfiguration GetConfiguration()
         {
             var webconfig = ConfigurationManager.GetSection<DotlessConfiguration>("dotless");
@@ -16,19 +26,6 @@ namespace dotless.Core.configuration
             webconfig.Web = true;
 
             return webconfig;
-        }
-
-        public static IConfigurationManager ConfigurationManager
-        {
-            get { return _configurationManager ?? (_configurationManager = new ConfigurationManagerWrapper()); }
-            set
-            {
-                if (value == null)
-                {
-                    throw new ArgumentNullException("value");
-                }
-                _configurationManager = value;
-            }
         }
     }
 }

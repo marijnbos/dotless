@@ -1,19 +1,20 @@
+﻿using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Plugins;
+
 namespace dotless.Core.Parser.Tree
 {
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Plugins;
-
     public class Paren : Node
     {
-        public Node Value { get; set; }
-
         public Paren(Node value)
         {
             Value = value;
         }
 
-        protected override Node CloneCore() {
+        public Node Value { get; set; }
+
+        protected override Node CloneCore()
+        {
             return new Paren(Value.Clone());
         }
 

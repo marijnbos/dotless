@@ -1,10 +1,9 @@
-namespace dotless.Core.Test.Specs
+﻿namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     public class ScriptFixture : SpecFixtureBase
     {
-        [Test, Ignore("Unsupported")]
+        [Test]
+        [Ignore("Unsupported")]
         public void ScriptExpressions()
         {
             AssertExpression("42", "`42`");
@@ -20,7 +19,8 @@ namespace dotless.Core.Test.Specs
             AssertExpression("[script unsupported]", "`'hello world'`");
         }
 
-        [Test, Ignore("Unsupported")]
+        [Test]
+        [Ignore("Unsupported")]
         public void ScriptHasAccessToVariablesInScope1()
         {
             var input = @"
@@ -37,7 +37,8 @@ namespace dotless.Core.Test.Specs
             AssertLess(input, expected);
         }
 
-        [Test, Ignore("Unsupported")]
+        [Test]
+        [Ignore("Unsupported")]
         public void ScriptHasAccessToVariablesInScope2()
         {
             var input = @"

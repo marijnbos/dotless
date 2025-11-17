@@ -1,17 +1,13 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using dotless.Core.Parser.Infrastructure.Nodes;
+
 namespace dotless.Core.Parser.Infrastructure
 {
-    using System;
-    using System.Globalization;
-    using System.Collections.Generic;
-    using System.Text;
-    using Nodes;
-
     public class Output
     {
-        private Env Env { get; set; }
-        private StringBuilder Builder { get; set; }
-        private Stack<StringBuilder> BuilderStack { get; set; }
-
         public Output(Env env)
         {
             Env = env;
@@ -19,6 +15,10 @@ namespace dotless.Core.Parser.Infrastructure
 
             Push();
         }
+
+        private Env Env { get; }
+        private StringBuilder Builder { get; set; }
+        private Stack<StringBuilder> BuilderStack { get; }
 
         public Output Push()
         {
@@ -145,7 +145,8 @@ namespace dotless.Core.Parser.Infrastructure
             return AppendMany(buildersToAppend, (b, output) => output.Append(b), join);
         }
 
-        public Output AppendFormat(string format, params object[] values) {
+        public Output AppendFormat(string format, params object[] values)
+        {
             return AppendFormat(CultureInfo.InvariantCulture, format, values);
         }
 
@@ -169,65 +170,49 @@ namespace dotless.Core.Parser.Infrastructure
         }
 
         /// <summary>
-        ///  Trims whitespace
+        ///     Trims whitespace
         /// </summary>
         public Output Trim()
         {
-            return this.TrimLeft(null).TrimRight(null);
+            return TrimLeft(null).TrimRight(null);
         }
 
         /// <summary>
-        /// Trims the character passed or whitespace if it has no value from the left
+        ///     Trims the character passed or whitespace if it has no value from the left
         /// </summary>
         public Output TrimLeft(char? c)
         {
-            int trimLLength = 0;
-            int length = Builder.Length;
+            var trimLLength = 0;
+            var length = Builder.Length;
 
-            if (length == 0)
-            {
-                return this;
-            }
+            if (length == 0) return this;
 
-            while (trimLLength < length && 
-                    (c.HasValue ? Builder[trimLLength] == c.Value : 
-                                char.IsWhiteSpace(Builder[trimLLength])))
-            {
+            while (trimLLength < length &&
+                   (c.HasValue ? Builder[trimLLength] == c.Value : char.IsWhiteSpace(Builder[trimLLength])))
                 trimLLength++;
-            }
 
-            if (trimLLength > 0)
-            {
-                Builder.Remove(0, trimLLength);
-            }
+            if (trimLLength > 0) Builder.Remove(0, trimLLength);
 
             return this;
         }
 
         /// <summary>
-        /// Trims the character passed or whitespace if it has no value from the left
+        ///     Trims the character passed or whitespace if it has no value from the left
         /// </summary>
         public Output TrimRight(char? c)
         {
-            int trimRLength = 0;
-            int length = Builder.Length;
+            var trimRLength = 0;
+            var length = Builder.Length;
 
-            if (length == 0)
-            {
-                return this;
-            }
+            if (length == 0) return this;
 
-            while (trimRLength < length && 
-                   (c.HasValue ? Builder[length - (trimRLength + 1)] == c.Value :
-                        char.IsWhiteSpace(Builder[length - (trimRLength + 1)])))
-            {
+            while (trimRLength < length &&
+                   (c.HasValue
+                       ? Builder[length - (trimRLength + 1)] == c.Value
+                       : char.IsWhiteSpace(Builder[length - (trimRLength + 1)])))
                 trimRLength++;
-            }
 
-            if (trimRLength > 0)
-            {
-                Builder.Remove(length - trimRLength, trimRLength);
-            }
+            if (trimRLength > 0) Builder.Remove(length - trimRLength, trimRLength);
 
             return this;
         }

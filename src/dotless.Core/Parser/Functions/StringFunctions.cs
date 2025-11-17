@@ -1,14 +1,13 @@
+using System;
+using System.Linq;
+using System.Text.RegularExpressions;
+using dotless.Core.Parser.Infrastructure;
+using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Tree;
+using dotless.Core.Utils;
+
 namespace dotless.Core.Parser.Functions
 {
-    using System;
-    using System.Linq;
-    using System.Text.RegularExpressions;
-    using System.Web;
-    using Infrastructure;
-    using Infrastructure.Nodes;
-    using Tree;
-    using Utils;
-
     public class EFunction : Function
     {
         protected override Node Evaluate(Env env)
@@ -45,15 +44,11 @@ namespace dotless.Core.Parser.Functions
             var i = 0;
 
             MatchEvaluator replacement = m =>
-                                             {
-                                                 var value = (m.Value == "%s") ?
-                                                                stringValue(args[i++]) :
-                                                                args[i++].ToCSS(env);
+            {
+                var value = m.Value == "%s" ? stringValue(args[i++]) : args[i++].ToCSS(env);
 
-                                                 return char.IsUpper(m.Value[1]) ?
-                                                     Uri.EscapeDataString(value) :
-                                                     value;
-                                             };
+                return char.IsUpper(m.Value[1]) ? Uri.EscapeDataString(value) : value;
+            };
 
             str = Regex.Replace(str, "%[sda]", replacement, RegexOptions.IgnoreCase);
 

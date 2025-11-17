@@ -1,11 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.AccessControl;
-using System.Text;
-using dotless.Core.Parser.Infrastructure.Nodes;
-using dotless.Core.Parser.Tree;
-using NUnit.Framework;
+﻿using dotless.Core.Parser.Tree;
 
 namespace dotless.Core.Test.Unit.Parser
 {
@@ -13,8 +6,8 @@ namespace dotless.Core.Test.Unit.Parser
     public class ParserFixture
     {
         [Test]
-        public void OneLineRuleEndingInSemicolonIsParsedToNodes() {
-
+        public void OneLineRuleEndingInSemicolonIsParsedToNodes()
+        {
             var input = ".no-semi-colon { border: 2px solid white; }";
 
             var parser = new Core.Parser.Parser();
@@ -25,7 +18,7 @@ namespace dotless.Core.Test.Unit.Parser
 
             Assert.That(firstRule.Value, Is.InstanceOf<Value>());
 
-            var value = (Value) firstRule.Value;
+            var value = (Value)firstRule.Value;
             var valueExpression = (Expression)value.Values[0];
 
             var valueNodes = valueExpression.Value;

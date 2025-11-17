@@ -1,12 +1,10 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using dotless.Core.Input;
+
 namespace dotless.Core.Test
 {
-    using System.Collections.Generic;
-    using System.IO;
-    using Core;
-    using Core.Input;
-    using System;
-
-
     public class DictionaryReader : IFileReader
     {
         public Dictionary<string, string> Contents;
@@ -45,6 +43,9 @@ namespace dotless.Core.Test
             return Contents.ContainsKey(fileName);
         }
 
-        public bool UseCacheDependencies { get { return false; } }
+        public bool UseCacheDependencies
+        {
+            get => false;
+        }
     }
 }

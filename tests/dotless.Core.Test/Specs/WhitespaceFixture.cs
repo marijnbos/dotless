@@ -2,8 +2,6 @@
 
 namespace dotless.Core.Test.Specs
 {
-    using NUnit.Framework;
-
     [TestFixture]
     public class WhitespaceFixture : SpecFixtureBase
     {

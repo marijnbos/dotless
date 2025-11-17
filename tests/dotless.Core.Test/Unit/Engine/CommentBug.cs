@@ -1,10 +1,7 @@
-namespace dotless.Core.Test.Unit.Engine
+﻿namespace dotless.Core.Test.Unit.Engine
 {
-    using NUnit.Framework;
-
     public class CommentBug : SpecFixtureBase
     {
-
         [Test]
         public void Block_comment_with_multiple_asterisks_before_closing_slash_does_not_cause_tokenizer_error()
         {
