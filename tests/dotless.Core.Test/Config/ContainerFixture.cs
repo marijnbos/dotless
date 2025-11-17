@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using dotless.Core.configuration;
 using dotless.Core.Importers;
 using Microsoft.Extensions.DependencyInjection;

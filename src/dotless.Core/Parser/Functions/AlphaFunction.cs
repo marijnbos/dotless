@@ -1,4 +1,4 @@
-﻿using dotless.Core.Parser.Infrastructure.Nodes;
+using dotless.Core.Parser.Infrastructure.Nodes;
 using dotless.Core.Parser.Tree;
 
 namespace dotless.Core.Parser.Functions

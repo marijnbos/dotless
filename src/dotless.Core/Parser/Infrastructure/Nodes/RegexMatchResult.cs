@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 
 namespace dotless.Core.Parser.Infrastructure.Nodes
 {

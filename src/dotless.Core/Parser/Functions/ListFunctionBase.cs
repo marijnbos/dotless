@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using dotless.Core.Exceptions;
 using dotless.Core.Parser.Infrastructure;
 using dotless.Core.Parser.Infrastructure.Nodes;

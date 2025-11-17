@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Threading;
 using dotless.Core.Parser.Infrastructure;
 using dotless.Core.Plugins;

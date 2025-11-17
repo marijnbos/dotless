@@ -1,4 +1,4 @@
-﻿using dotless.Core.configuration;
+using dotless.Core.configuration;
 using dotless.Core.Input;
 using dotless.Core.Loggers;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,6 +1,7 @@
 using System.Net;
 using dotless.Core.configuration;
 using dotless.Core.Parameters;
+using dotless.TestFixtures;
 using NUnit.Framework;
 
 namespace dotless.Test.Unit.Parameters
@@ -124,7 +125,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.IsFalse(dictionary.ContainsKey(paramName));
+            Assert.Equals(false, dictionary.ContainsKey(paramName));
         }
     }
 }

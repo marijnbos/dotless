@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using dotless.Core.Parser.Infrastructure;
 using dotless.Core.Parser.Infrastructure.Nodes;
 

@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Parser.Infrastructure.Nodes
+namespace dotless.Core.Parser.Infrastructure.Nodes
 {
     public class BooleanNode : Node
     {

@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Test.Specs.Functions
+namespace dotless.Core.Test.Specs.Functions
 {
     public class DefaultFixture : SpecFixtureBase
     {

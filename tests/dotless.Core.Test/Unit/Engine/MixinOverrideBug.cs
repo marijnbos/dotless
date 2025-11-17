@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Test.Unit.Engine
+namespace dotless.Core.Test.Unit.Engine
 {
     public class MixinOverrideBug : SpecFixtureBase
     {

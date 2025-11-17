@@ -1,4 +1,4 @@
-﻿//
+//
 // Here in, the parsing rules/functions
 //
 // The basic structure of the syntax tree generated is as follows:

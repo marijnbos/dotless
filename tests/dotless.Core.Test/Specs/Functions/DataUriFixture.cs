@@ -1,4 +1,4 @@
-﻿using dotless.Core.Exceptions;
+using dotless.Core.Exceptions;
 
 namespace dotless.Core.Test.Specs.Functions
 {

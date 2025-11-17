@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Test.Unit.Tokenizer
+namespace dotless.Core.Test.Unit.Tokenizer
 {
     internal class TokenizerFixture
     {

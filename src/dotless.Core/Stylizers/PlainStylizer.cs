@@ -1,4 +1,4 @@
-﻿using dotless.Core.Parser;
+using dotless.Core.Parser;
 
 namespace dotless.Core.Stylizers
 {
