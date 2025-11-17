@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-
+    <SuppressTfmSupportBuildErrors>true</SuppressTfmSupportBuildErrors>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
