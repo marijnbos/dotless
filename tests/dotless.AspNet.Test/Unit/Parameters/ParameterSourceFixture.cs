@@ -1,4 +1,3 @@
-using System.Net;
 using dotless.Core.configuration;
 using dotless.Core.Parameters;
 using dotless.TestFixtures;
@@ -72,7 +71,7 @@ namespace dotless.Test.Unit.Parameters
         [Test]
         public void AttackOnValue()
         {
-            var queryStringParameterSource = new QueryStringParameterSource(WebRequestMethods.Http.Object);
+            var queryStringParameterSource = new QueryStringParameterSource(Http.Object);
 
             QueryString["a"] = "world;b:expression(alert(2));c";
 
@@ -84,7 +83,7 @@ namespace dotless.Test.Unit.Parameters
         [Test]
         public void TestValidKeysAccepted()
         {
-            var queryStringParameterSource = new QueryStringParameterSource(WebRequestMethods.Http.Object);
+            var queryStringParameterSource = new QueryStringParameterSource(Http.Object);
 
             QueryString["a-b_--oilAB9_01"] = "world";
 
@@ -125,7 +124,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.That(dictionary.ContainsKey(paramName, Is.EqualTo(false)));
+            Assert.That(dictionary.ContainsKey(paramName));
         }
     }
 }
