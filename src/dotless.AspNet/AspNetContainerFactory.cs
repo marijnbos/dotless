@@ -1,4 +1,4 @@
-﻿namespace dotless.Core
+namespace dotless.Core
 {
     using Microsoft.Extensions.DependencyInjection;
     using Abstractions;

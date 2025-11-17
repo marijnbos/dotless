@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2015 Kristian Hellang
+// Copyright (c) 2015 Kristian Hellang
 
 using dotless.Core.Extensions;
 using System;

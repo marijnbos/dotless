@@ -1,4 +1,4 @@
-﻿namespace dotless.Core
+namespace dotless.Core
 {
     using System;
     using System.Web;

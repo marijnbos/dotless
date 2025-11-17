@@ -1,4 +1,4 @@
-﻿#if CSS3EXPERIMENTAL
+#if CSS3EXPERIMENTAL
 namespace dotless.Core.Parser.Tree
 {
     using Infrastructure;

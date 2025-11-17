@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using dotless.Core.Utils;
 
 namespace dotless.Core.Parser.Tree

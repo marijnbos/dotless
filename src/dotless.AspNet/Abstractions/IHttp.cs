@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Abstractions
+namespace dotless.Core.Abstractions
 {
     using System.Web;
 

@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Test.Specs.Compression
+namespace dotless.Core.Test.Specs.Compression
 {
     using NUnit.Framework;
 

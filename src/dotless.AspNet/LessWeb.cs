@@ -1,4 +1,4 @@
-﻿using dotless.Core.configuration;
+using dotless.Core.configuration;
 
 namespace dotless.Core
 {

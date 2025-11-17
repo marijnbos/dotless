@@ -1,4 +1,4 @@
-﻿namespace dotless.Compiler
+namespace dotless.Compiler
 {
     using System;
     using System.Collections.Generic;

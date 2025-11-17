@@ -1,4 +1,4 @@
-﻿using Microsoft.Web.XmlTransform;
+using Microsoft.Web.XmlTransform;
 using System.Linq;
 using System.Xml;
 

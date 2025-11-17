@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Parser.Infrastructure
+namespace dotless.Core.Parser.Infrastructure
 {
     public enum MixinMatch
     {

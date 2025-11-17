@@ -1,4 +1,4 @@
-﻿
+
 namespace dotless.Core.Test.Unit.Tokenizer
 {
     using Core.Parser;

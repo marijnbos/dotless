@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Parser.Functions
+namespace dotless.Core.Parser.Functions
 {
     public class OverlayFunction : ColorMixFunction
     {

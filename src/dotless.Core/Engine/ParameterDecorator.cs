@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using dotless.Core.Exceptions;
 using dotless.Core.Parser.Infrastructure;
 

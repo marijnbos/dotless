@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Parser
+namespace dotless.Core.Parser
 {
     using System;
 

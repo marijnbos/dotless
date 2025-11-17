@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2015 Kristian Hellang
+// Copyright (c) 2015 Kristian Hellang
 
 using System;
 using System.Collections.Generic;

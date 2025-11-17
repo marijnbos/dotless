@@ -1,4 +1,4 @@
-﻿namespace dotless.Core
+namespace dotless.Core
 {
     using System.Web;
     using System.Web.SessionState;

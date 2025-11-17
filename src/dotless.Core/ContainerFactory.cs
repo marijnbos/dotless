@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using dotless.Core.Cache;
 using dotless.Core.configuration;

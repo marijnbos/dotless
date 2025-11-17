@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace dotless.Core.Test.Unit.Engine
 {

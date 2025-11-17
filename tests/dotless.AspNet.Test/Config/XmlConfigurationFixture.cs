@@ -1,4 +1,4 @@
-﻿namespace dotless.Test.Config
+namespace dotless.Test.Config
 {
     using System.Xml;
     using NUnit.Framework;

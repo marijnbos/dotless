@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Utils
+namespace dotless.Core.Utils
 {
     using System.Collections.Generic;
     using System.IO;

@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace dotless.Test.Unit.Parameters
 {
     using Core.configuration;
@@ -13,7 +15,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.AreEqual(0, dictionary.Count);
+            Assert.Equals(0, dictionary.Count);
         }
 
         [Test]
@@ -38,7 +40,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.AreEqual(3, dictionary.Count);
+            Assert.Equals(3, dictionary.Count);
         }
 
         [Test]
@@ -52,7 +54,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.AreEqual(2, dictionary.Count);
+            Assert.Equals(2, dictionary.Count);
         }
 
         [Test]
@@ -64,31 +66,31 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.AreEqual(0, dictionary.Count);
+            Assert.Equals(0, dictionary.Count);
         }
 
         [Test]
         public void AttackOnValue()
         {
-            var queryStringParameterSource = new QueryStringParameterSource(Http.Object);
+            var queryStringParameterSource = new QueryStringParameterSource(WebRequestMethods.Http.Object);
             
             QueryString["a"] = "world;b:expression(alert(2));c";
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.AreEqual(0, dictionary.Count);
+            Assert.Equals(0, dictionary.Count);
         }
 
         [Test]
         public void TestValidKeysAccepted()
         {
-            var queryStringParameterSource = new QueryStringParameterSource(Http.Object);
+            var queryStringParameterSource = new QueryStringParameterSource(WebRequestMethods.Http.Object);
             
             QueryString["a-b_--oilAB9_01"] = "world";
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.AreEqual(1, dictionary.Count);
+            Assert.Equals(1, dictionary.Count);
         }
 
         [Test]
@@ -106,7 +108,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.AreEqual(7, dictionary.Count);
+            Assert.Equals(7, dictionary.Count);
         }
 
         [Test]

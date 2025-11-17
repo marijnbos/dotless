@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Test
+namespace dotless.Core.Test
 {
     using System;
     using Core.Importers;

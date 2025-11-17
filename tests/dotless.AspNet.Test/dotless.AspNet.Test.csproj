@@ -218,6 +218,11 @@
     <PackageReference Include="Microsoft.NETCore.Platforms">
       <Version>7.0.4</Version>
     </PackageReference>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net47">
+      <Version>1.0.3</Version>
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.Testing.Extensions.VSTestBridge">
       <Version>2.0.1</Version>
     </PackageReference>

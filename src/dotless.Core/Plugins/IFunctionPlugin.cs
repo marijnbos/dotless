@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Plugins
+namespace dotless.Core.Plugins
 {
     using System;
     using System.Collections.Generic;

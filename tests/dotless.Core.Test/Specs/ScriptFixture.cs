@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Test.Specs
+namespace dotless.Core.Test.Specs
 {
     using NUnit.Framework;
 

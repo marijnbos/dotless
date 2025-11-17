@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Importers
+namespace dotless.Core.Importers
 {
     using System;
     using System.Collections.Generic;

@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.configuration
+namespace dotless.Core.configuration
 {
     using System;
     using System.Configuration;

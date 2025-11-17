@@ -13,7 +13,7 @@ namespace dotless.Core.Test.Unit.Engine
 
             // Even most of Windows accepts the forward slash as a path separator
             // so it should be OK to let it get changed
-            Assert.AreEqual(@"../site.less", aggregatePaths);
+            Assert.Equals(@"../site.less", aggregatePaths);
         }
 
         [Test]
@@ -22,7 +22,7 @@ namespace dotless.Core.Test.Unit.Engine
             var foo = new [] { @"../../site.less" };
             var aggregatePaths = foo.AggregatePaths(@"C:\dir\");
 
-            Assert.AreEqual(@"../../site.less", aggregatePaths);
+            Assert.Equals(@"../../site.less", aggregatePaths);
         }
 
         [Test]
@@ -31,7 +31,7 @@ namespace dotless.Core.Test.Unit.Engine
             var foo = new[] { @"../..\../something.less" };
             var aggregatePaths = foo.AggregatePaths(@"C:\dir\");
 
-            Assert.AreEqual(@"../../../something.less", aggregatePaths);
+            Assert.Equals(@"../../../something.less", aggregatePaths);
         }
 
         [Test]
@@ -40,7 +40,7 @@ namespace dotless.Core.Test.Unit.Engine
             var foo = new[] {@"/site/../something.less"};
             var aggregatePaths = foo.AggregatePaths(@"C:\dir\");
 
-            Assert.AreEqual("/something.less", aggregatePaths);
+            Assert.Equals("/something.less", aggregatePaths);
         }
     }
 }

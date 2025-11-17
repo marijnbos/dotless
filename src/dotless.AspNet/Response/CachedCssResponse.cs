@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Response
+namespace dotless.Core.Response
 {
     using System;
     using System.Web;

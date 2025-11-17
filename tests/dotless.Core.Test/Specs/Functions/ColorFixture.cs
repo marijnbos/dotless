@@ -1,4 +1,4 @@
-﻿namespace dotless.Core.Test.Specs.Functions
+namespace dotless.Core.Test.Specs.Functions
 {
     using NUnit.Framework;
     using Color = Core.Parser.Tree.Color;

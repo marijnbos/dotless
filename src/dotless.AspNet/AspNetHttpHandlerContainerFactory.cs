@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using dotless.Core.Abstractions;
 using dotless.Core.configuration;
 using dotless.Core.Parameters;

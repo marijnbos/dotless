@@ -1,4 +1,4 @@
-﻿using dotless.Core.Plugins;
+using dotless.Core.Plugins;
 
 namespace dotless.Core.Parser.Infrastructure.Nodes
 {

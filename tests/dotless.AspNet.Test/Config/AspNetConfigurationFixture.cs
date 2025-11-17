@@ -1,4 +1,4 @@
-﻿using dotless.Core;
+using dotless.Core;
 using dotless.Core.Abstractions;
 using dotless.Core.Cache;
 using dotless.Core.Response;

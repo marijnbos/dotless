@@ -1,4 +1,4 @@
-﻿using dotless.Core.configuration;
+using dotless.Core.configuration;
 using dotless.Core.Importers;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -28,9 +28,9 @@ namespace dotless.Core.Test.Config
             Assert.NotNull(importerDescriptor);
             Assert.NotNull(parserDescriptor);
 
-            Assert.AreEqual(lessEngineDescriptor.Lifetime, ServiceLifetime.Transient);
-            Assert.AreEqual(importerDescriptor.Lifetime, lessEngineDescriptor.Lifetime);
-            Assert.AreEqual(importerDescriptor.Lifetime, lessEngineDescriptor.Lifetime);
+            Assert.Equals(lessEngineDescriptor.Lifetime, ServiceLifetime.Transient);
+            Assert.Equals(importerDescriptor.Lifetime, lessEngineDescriptor.Lifetime);
+            Assert.Equals(importerDescriptor.Lifetime, lessEngineDescriptor.Lifetime);
         }
     }
 }

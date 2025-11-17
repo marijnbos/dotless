@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using dotless.Core.configuration;
 
 namespace dotless.Core.Parameters

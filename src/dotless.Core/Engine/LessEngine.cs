@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using dotless.Core.Parser;
 using dotless.Core.Parser.Tree;
 using dotless.Core.Plugins;
