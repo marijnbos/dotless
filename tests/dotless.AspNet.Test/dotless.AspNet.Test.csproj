@@ -10,7 +10,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>dotless.Test</RootNamespace>
     <AssemblyName>dotless.Test</AssemblyName>
-    <TargetFrameworkVersion>net8.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
     <SuppressTfmSupportBuildErrors>true</SuppressTfmSupportBuildErrors>
     <FileAlignment>512</FileAlignment>
     <FileUpgradeFlags>
