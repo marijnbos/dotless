@@ -10,9 +10,9 @@ namespace dotless.Core.Test.Unit.Parser
         public void Color_ConstructedFromHexString_RgbValuesDoNotThrow()
         {
             var color = new Color("#ff0000");
-            Assert.Equals(255, color.R);
-            Assert.Equals(0, color.G);
-            Assert.Equals(0, color.B);
+            Assert.That(color.R, Is.EqualTo(255));
+            Assert.That(color.G, Is.EqualTo(0));
+            Assert.That(color.B, Is.EqualTo(0));
         }
     }
 }

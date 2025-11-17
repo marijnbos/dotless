@@ -34,8 +34,8 @@ namespace dotless.Core.Test.Specs.Functions
         {
             using (var img = EvaluateImage(string.Format("gradientImage({0}, {1}, {2})", from, to, pos)))
             {
-                Assert.Equals(1, img.Width);
-                Assert.Equals(pos + 1, img.Height);
+                Assert.That(img.Width, Is.EqualTo(1));
+                Assert.That(img.Height, Is.EqualTo(pos + 1));
                 var fromColor = Color.From(from);
                 Assert.Equals((DrawingColor)fromColor, img.GetPixel(0, 0));
                 var toColor = Color.From(to);
@@ -58,18 +58,18 @@ namespace dotless.Core.Test.Specs.Functions
             // no position specified - default is used
             using (var img = EvaluateImage("gradientImage(#f00, #0f0, #00f)"))
             {
-                Assert.Equals(GradientImageFunction.DEFAULT_COLOR_OFFSET * 2 + 1, img.Height);
+                Assert.That(img.Height, Is.EqualTo(GradientImageFunction.DEFAULT_COLOR_OFFSET * 2 + 1));
             }
 
             // no position for 3rd color - previous offset is used
             using (var img = EvaluateImage("gradientImage(#f00, #0f0, 10, #00f)"))
             {
-                Assert.Equals(21, img.Height);
+                Assert.That(img.Height, Is.EqualTo(21));
             }
 
             using (var img = EvaluateImage("gradientImage(#f00, #0f0, 10, #00f, 39)"))
             {
-                Assert.Equals(40, img.Height);
+                Assert.That(img.Height, Is.EqualTo(40));
             }
         }
 

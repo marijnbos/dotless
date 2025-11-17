@@ -123,7 +123,7 @@ namespace dotless.Core.Test.Plugins
         {
             var plugins = PluginFinder.GetConfigurators(Assembly.GetAssembly(typeof(PluginFixture)));
 
-            Assert.Equals(4, plugins.Count());
+            Assert.That(plugins.Count(, Is.EqualTo(4)));
 
             var plugin1 = plugins.ElementAt(0);
             var plugin2 = plugins.ElementAt(1);
@@ -135,17 +135,17 @@ namespace dotless.Core.Test.Plugins
             Assert.IsInstanceOf<GenericPluginConfigurator<PassThroughBeforePlugin>>(plugin3);
             Assert.IsInstanceOf<TestPluginConfiguratorB>(plugin4);
 
-            Assert.Equals("Plugin A", plugin1.Name);
-            Assert.Equals("Plugin B", plugin4.Name);
-            Assert.Equals("Plugs into A", plugin1.Description);
-            Assert.Equals("Plugs into B", plugin4.Description);
+            Assert.That(plugin1.Name, Is.EqualTo("Plugin A"));
+            Assert.That(plugin4.Name, Is.EqualTo("Plugin B"));
+            Assert.That(plugin1.Description, Is.EqualTo("Plugs into A"));
+            Assert.That(plugin4.Description, Is.EqualTo("Plugs into B"));
         }
 
         [Test]
         public void TestGenericConfiguratorParams1()
         {
             IPluginConfigurator plugin1 = new GenericPluginConfigurator<TestPlugin1>();
-            Assert.Equals(0, plugin1.GetParameters().Count());
+            Assert.That(plugin1.GetParameters(, Is.EqualTo(0)).Count());
             plugin1.SetParameterValues(plugin1.GetParameters());
             Assert.IsInstanceOf<TestPlugin1>(plugin1.CreatePlugin());
         }
@@ -155,7 +155,7 @@ namespace dotless.Core.Test.Plugins
         {
             IPluginConfigurator plugin2 = new GenericPluginConfigurator<TestPlugin2>();
             var parameters = plugin2.GetParameters();
-            Assert.Equals(5, parameters.Count());
+            Assert.That(parameters.Count(, Is.EqualTo(5)));
             //string one, int two, decimal three, bool four, double five
             TestParam(parameters.ElementAt(0), "one", "String", false);
             TestParam(parameters.ElementAt(1), "two", "Int32", false);
@@ -168,9 +168,9 @@ namespace dotless.Core.Test.Plugins
 
         private void TestParam(IPluginParameter param, string name, string typeDescription, bool isMandatory)
         {
-            Assert.Equals(name, param.Name);
-            Assert.Equals(typeDescription, param.TypeDescription);
-            Assert.Equals(isMandatory, param.IsMandatory);
+            Assert.That(param.Name, Is.EqualTo(name));
+            Assert.That(param.TypeDescription, Is.EqualTo(typeDescription));
+            Assert.That(param.IsMandatory, Is.EqualTo(isMandatory));
         }
 
         [Test]
@@ -188,11 +188,11 @@ namespace dotless.Core.Test.Plugins
             Assert.IsInstanceOf<TestPlugin2>(plugin2.CreatePlugin());
 
             var plugin = plugin2.CreatePlugin() as TestPlugin2;
-            Assert.Equals("string", plugin.One);
-            Assert.Equals(2, plugin.Two);
-            Assert.Equals(3.45m, plugin.Three);
-            Assert.Equals(true, plugin.Four);
-            Assert.Equals(4.567d, plugin.Five);
+            Assert.That(plugin.One, Is.EqualTo("string"));
+            Assert.That(plugin.Two, Is.EqualTo(2));
+            Assert.That(plugin.Three, Is.EqualTo(3.45m));
+            Assert.That(plugin.Four, Is.EqualTo(true));
+            Assert.That(plugin.Five, Is.EqualTo(4.567d));
         }
 
         [Test]
@@ -271,15 +271,15 @@ namespace dotless.Core.Test.Plugins
             AssertLess(input, expected, GetParser());
 
             // TODO: Investigate these numbers
-            Assert.Equals(16, PassThroughBeforePlugin.Nodes[typeof(Rule).ToString()]);
-            Assert.Equals(20, PassThroughAfterPlugin.Nodes[typeof(Rule).ToString()]);
+            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Rule, Is.EqualTo(16)).ToString()]);
+            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Rule, Is.EqualTo(20)).ToString()]);
 
             // Some rules are preference parsed into quoted text rather than expressions and values
-            Assert.Equals(1, PassThroughBeforePlugin.Nodes[typeof(Color).ToString()]);
-            Assert.Equals(4, PassThroughAfterPlugin.Nodes[typeof(Color).ToString()]);
+            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Color, Is.EqualTo(1)).ToString()]);
+            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Color, Is.EqualTo(4)).ToString()]);
 
-            Assert.Equals(11, PassThroughBeforePlugin.Nodes[typeof(Number).ToString()]);
-            Assert.Equals(9, PassThroughAfterPlugin.Nodes[typeof(Number).ToString()]);
+            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Number, Is.EqualTo(11)).ToString()]);
+            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Number, Is.EqualTo(9)).ToString()]);
         }
     }
 }

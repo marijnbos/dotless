@@ -15,7 +15,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.Equals(0, dictionary.Count);
+            Assert.That(dictionary.Count, Is.EqualTo(0));
         }
 
         [Test]
@@ -26,7 +26,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.IsNotNull(dictionary["hello"]);
+            Assert.That(dictionary["hello"], Is.Not.Null);
         }
 
         [Test]
@@ -40,7 +40,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.Equals(3, dictionary.Count);
+            Assert.That(dictionary.Count, Is.EqualTo(3));
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.Equals(2, dictionary.Count);
+            Assert.That(dictionary.Count, Is.EqualTo(2));
         }
 
         [Test]
@@ -66,7 +66,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.Equals(0, dictionary.Count);
+            Assert.That(dictionary.Count, Is.EqualTo(0));
         }
 
         [Test]
@@ -78,7 +78,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.Equals(0, dictionary.Count);
+            Assert.That(dictionary.Count, Is.EqualTo(0));
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.Equals(1, dictionary.Count);
+            Assert.That(dictionary.Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -108,7 +108,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.Equals(7, dictionary.Count);
+            Assert.That(dictionary.Count, Is.EqualTo(7));
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace dotless.Test.Unit.Parameters
 
             var dictionary = queryStringParameterSource.GetParameters();
 
-            Assert.Equals(false, dictionary.ContainsKey(paramName));
+            Assert.That(dictionary.ContainsKey(paramName, Is.EqualTo(false)));
         }
     }
 }

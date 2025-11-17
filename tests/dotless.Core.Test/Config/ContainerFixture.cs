@@ -24,9 +24,9 @@ namespace dotless.Core.Test.Config
             Assert.NotNull(importerDescriptor);
             Assert.NotNull(parserDescriptor);
 
-            Assert.Equals(lessEngineDescriptor.Lifetime, ServiceLifetime.Transient);
-            Assert.Equals(importerDescriptor.Lifetime, lessEngineDescriptor.Lifetime);
-            Assert.Equals(importerDescriptor.Lifetime, lessEngineDescriptor.Lifetime);
+            Assert.That(ServiceLifetime.Transient, Is.EqualTo(lessEngineDescriptor.Lifetime));
+            Assert.That(lessEngineDescriptor.Lifetime, Is.EqualTo(importerDescriptor.Lifetime));
+            Assert.That(lessEngineDescriptor.Lifetime, Is.EqualTo(importerDescriptor.Lifetime));
         }
     }
 }
