@@ -1,3 +1,5 @@
+using dotless.TestFixtures;
+
 namespace dotless.Test.Unit
 {
     using NUnit.Framework;

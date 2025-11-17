@@ -11,7 +11,7 @@
 
     public class AspNetContainerFactory : ContainerFactory
     {
-        protected void RegisterServices(IServiceCollection services, DotlessConfiguration configuration)
+        protected new void RegisterServices(IServiceCollection services, DotlessConfiguration configuration)
         {
             base.RegisterServices(services, configuration);
 

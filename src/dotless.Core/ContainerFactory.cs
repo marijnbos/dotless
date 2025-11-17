@@ -1,43 +1,62 @@
-﻿namespace dotless.Core
+﻿using System;
+using System.Collections.Generic;
+using dotless.Core.Cache;
+using dotless.Core.configuration;
+using dotless.Core.Importers;
+using dotless.Core.Input;
+using dotless.Core.Loggers;
+using dotless.Core.Parameters;
+using dotless.Core.Plugins;
+using dotless.Core.Stylizers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+namespace dotless.Core
 {
-    using Cache;
-    using configuration;
-    using Input;
-    using Loggers;
-    using Parameters;
-    using Stylizers;
-    using Plugins;
-    using System.Collections.Generic;
-    using Importers;
-    using Microsoft.Extensions.DependencyInjection;
-
-
     public class ContainerFactory
     {
         protected IServiceCollection Container { get; set; }
 
-        public System.IServiceProvider GetContainer(DotlessConfiguration configuration)
+        public IServiceProvider GetContainer(DotlessConfiguration configuration, bool useHost = false)
         {
-            var builder = GetServices(configuration);
+            if (useHost)
+            {
+                var host = Host.CreateDefaultBuilder()
+                    .ConfigureServices(services =>
+                    {
+                        RegisterServices(services, configuration);
+                    })
+                    .Build();
 
-            return builder.BuildServiceProvider();
+                // Return the host’s service provider
+                return host.Services;
+            }
+            else
+            {
+                var services = GetServices(configuration);
+
+                // Build manually with validation enabled
+                return services.BuildServiceProvider(new ServiceProviderOptions
+                {
+                    ValidateOnBuild = true,
+                    ValidateScopes = true
+                });
+            }
         }
 
         public IServiceCollection GetServices(DotlessConfiguration configuration)
         {
             var services = new ServiceCollection();
             RegisterServices(services, configuration);
-
             return services;
         }
 
         protected virtual void RegisterServices(IServiceCollection services, DotlessConfiguration configuration)
-        {            
+        {
             if (!configuration.Web)
                 RegisterLocalServices(services);
 
             RegisterCoreServices(services, configuration);
-
             OverrideServices(services, configuration);
         }
 
@@ -64,9 +83,8 @@
             services.AddSingleton<IStylizer, PlainStylizer>();
 
             services.AddTransient<IImporter, Importer>();
-            services.AddTransient<Parser.Parser>();          
-
-            services.AddTransient<ILessEngine, LessEngine>();           
+            services.AddTransient<Parser.Parser>();
+            services.AddTransient<ILessEngine, LessEngine>();
 
             if (configuration.CacheEnabled)
                 services.Decorate<ILessEngine, CacheDecorator>();
