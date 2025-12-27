@@ -1,3 +1,6 @@
+using dotless.Core.configuration;
+using dotless.Core.Parameters;
+using dotless.TestFixtures;
 namespace dotless.Core.Test.Specs.Functions
 {
     public class FloorFixture : SpecFixtureBase
