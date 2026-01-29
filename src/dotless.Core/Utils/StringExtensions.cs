@@ -40,7 +40,8 @@ namespace dotless.Core.Utils
                 else
                     pathStack.Push(segment);
 
-            IEnumerable<string> pathList = pathStack.Reverse().ToList();
+            // Use Enumerable.Reverse to get IEnumerable (not void Array.Reverse)
+            IEnumerable<string> pathList = Enumerable.Reverse(pathStack).ToList();
 
             // if the imported file is outside the path of the first file then
             // path re-writing won't work.. so we can check to see if we can further
@@ -58,11 +59,9 @@ namespace dotless.Core.Utils
                 // get the total number of parent segments (../) in the path list
                 var numberOfParents = pathList.TakeWhile(segment => segment.Equals("..")).Count();
                 // get the relevant part of the current directory that the ../ goes down too
-                var currentPathList = currentDirectory
-                    .Split('\\', '/')
-                    .Reverse()
-                    .Take(numberOfParents)
-                    .Reverse();
+                var currentPathSegments = currentDirectory.Split('\\', '/').AsEnumerable();
+                var reversedSegments = currentPathSegments.Reverse().Take(numberOfParents);
+                var currentPathList = reversedSegments.Reverse().ToList();
                 // now see how many match going outwards
                 int numberOfMatchingParents = 0, i = numberOfParents;
 

@@ -146,8 +146,7 @@ namespace dotless.Core.Test
                 formattedLogMessages.AppendLine(logMessage);
             }
 
-            Assert.Fail("Log messages did not contain '{0}'.\nLog Messages:\n{1}", message,
-                formattedLogMessages.ToString().TrimEnd());
+            Assert.Fail($"Log messages did not contain '{message}'.\nLog Messages:\n{formattedLogMessages.ToString().TrimEnd()}");
         }
 
         protected void AssertExpressionNoLogMessage(string message, string expression)
@@ -157,7 +156,7 @@ namespace dotless.Core.Test
 
             foreach (var logMessage in logMessages)
                 if (message == logMessage)
-                    Assert.Fail("Message '{0}' found.", message);
+                    Assert.Fail($"Message '{message}' found.");
         }
 
         protected string EvaluateExpression(string expression)

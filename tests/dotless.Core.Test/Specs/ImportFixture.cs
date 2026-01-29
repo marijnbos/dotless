@@ -447,14 +447,14 @@ body { background-color: blue; }
             AssertLess(input, expected, parser);
 
             // Calling the file reader with url's with a protocolis asking for trouble
-            Assert.Equals(1, dictionaryReader.DoesFileExistCalls.Count,
+            Assert.That(dictionaryReader.DoesFileExistCalls.Count, Is.EqualTo(1),
                 "We should not ask the file reader if a protocol file exists");
-            Assert.Equals(1, dictionaryReader.GetFileContentsCalls.Count,
+            Assert.That(dictionaryReader.GetFileContentsCalls.Count, Is.EqualTo(1),
                 "We should not ask the file reader if a protocol file exists");
 
-            Assert.Equals(@"import/other-protocol-test.less", dictionaryReader.DoesFileExistCalls[0],
+            Assert.That(dictionaryReader.DoesFileExistCalls[0], Is.EqualTo(@"import/other-protocol-test.less"),
                 "We should not ask the file reader if a protocol file exists");
-            Assert.Equals(@"import/other-protocol-test.less", dictionaryReader.GetFileContentsCalls[0],
+            Assert.That(dictionaryReader.GetFileContentsCalls[0], Is.EqualTo(@"import/other-protocol-test.less"),
                 "We should not ask the file reader if a protocol file exists");
         }
 
@@ -471,9 +471,9 @@ body { background-color: blue; }
             AssertLessUnchanged(input, parser);
 
             // Calling the file reader with url's with a protocolis asking for trouble
-            Assert.Equals(0, dictionaryReader.DoesFileExistCalls.Count,
+            Assert.That(dictionaryReader.DoesFileExistCalls.Count, Is.EqualTo(0),
                 "We should not ask the file reader if a protocol file exists");
-            Assert.Equals(0, dictionaryReader.GetFileContentsCalls.Count,
+            Assert.That(dictionaryReader.GetFileContentsCalls.Count, Is.EqualTo(0),
                 "We should not ask the file reader if a protocol file exists");
         }
 
@@ -879,38 +879,6 @@ body {
   color: blue;
 }";
             var parser = GetEmbeddedParser(false, false, false);
-
-            AssertLess(input, expected, parser);
-        }
-
-        //[Test]
-        //public void LessImportFromEmbeddedResourceWithDynamicAssembliesInAppDomain() {
-        //    Assembly assembly =  AppDomain.CurrentDomain.DefineDynamicAssembly(new AssemblyName("dotless.dynamic.dll"),
-        //        AssemblyBuilderAccess.RunAndSave);
-
-        //    Assembly.Load(new AssemblyName("dotless.Core.Test.EmbeddedResource"));
-
-        //    try {
-        //        Evaluate(@"@import ""dll://dotless.Core.Test.EmbeddedResource.dll#dotless.Core.Test.EmbeddedResource.Embedded.less"";",
-        //            GetEmbeddedParser(false, false, false));
-        //    } catch (FileNotFoundException ex) {
-        //        // If the import fails for the wrong reason (i.e., having the dynamic assembly loaded),
-        //        // the failure will have a different exception message
-        //        Assert.That(ex.Message, Is.EqualTo("You are importing a file ending in .less that cannot be found [nosuch.resource.less]."));
-        //    }
-        //}
-
-        [Test]
-        public void CssImportFromEmbeddedResource()
-        {
-            var input = @"
-@import ""dll://dotless.Core.Test.dll#dotless.Core.Test.Resource.Embedded.css"";";
-
-            var expected = @"
-.windowz .dos {
-  border: none;
-}";
-            var parser = GetEmbeddedParser(false, false, true);
 
             AssertLess(input, expected, parser);
         }

@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using dotless.Core.Response;
+using dotless.TestFixtures;
 using Moq;
 using NUnit.Framework;
 

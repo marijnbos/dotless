@@ -20,9 +20,9 @@ namespace dotless.Core.Test.Config
             var importerDescriptor = services.FirstOrDefault(s => s.ServiceType == typeof(IImporter));
             var parserDescriptor = services.FirstOrDefault(s => s.ServiceType == typeof(Parser.Parser));
 
-            Assert.NotNull(lessEngineDescriptor);
-            Assert.NotNull(importerDescriptor);
-            Assert.NotNull(parserDescriptor);
+            Assert.That(lessEngineDescriptor, Is.Not.Null);
+            Assert.That(importerDescriptor, Is.Not.Null);
+            Assert.That(parserDescriptor, Is.Not.Null);
 
             Assert.That(ServiceLifetime.Transient, Is.EqualTo(lessEngineDescriptor.Lifetime));
             Assert.That(lessEngineDescriptor.Lifetime, Is.EqualTo(importerDescriptor.Lifetime));

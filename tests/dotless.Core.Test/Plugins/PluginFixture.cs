@@ -9,11 +9,12 @@ using dotless.Core.Parser.Infrastructure;
 using dotless.Core.Parser.Infrastructure.Nodes;
 using dotless.Core.Parser.Tree;
 using dotless.Core.Plugins;
+using NUnit.Framework;
 
 namespace dotless.Core.Test.Plugins
 {
     [DisplayName("Plugin A")]
-    [Description("Plugs into A")]
+    [System.ComponentModel.Description("Plugs into A")]
     public class TestPlugin1 : IFunctionPlugin
     {
         public Dictionary<string, Type> GetFunctions()
@@ -31,7 +32,7 @@ namespace dotless.Core.Test.Plugins
     }
 
     [DisplayName("Plugin B")]
-    [Description("Plugs into B")]
+    [System.ComponentModel.Description("Plugs into B")]
     public class TestPlugin2 : IFunctionPlugin
     {
         public TestPlugin2()
@@ -74,7 +75,7 @@ namespace dotless.Core.Test.Plugins
 
         public override Node Execute(Node node, out bool visitDeeper)
         {
-            Assert.NotNull(node, "We should not try to visit null nodes");
+            Assert.That(node, Is.Not.Null, "We should not try to visit null nodes");
 
             var nodeType = node.GetType().ToString();
 
@@ -123,17 +124,17 @@ namespace dotless.Core.Test.Plugins
         {
             var plugins = PluginFinder.GetConfigurators(Assembly.GetAssembly(typeof(PluginFixture)));
 
-            Assert.That(plugins.Count(, Is.EqualTo(4)));
+            Assert.That(plugins.Count(), Is.EqualTo(4));
 
             var plugin1 = plugins.ElementAt(0);
             var plugin2 = plugins.ElementAt(1);
             var plugin3 = plugins.ElementAt(2);
             var plugin4 = plugins.ElementAt(3);
 
-            Assert.IsInstanceOf<GenericPluginConfigurator<TestPlugin1>>(plugin1);
-            Assert.IsInstanceOf<GenericPluginConfigurator<PassThroughAfterPlugin>>(plugin2);
-            Assert.IsInstanceOf<GenericPluginConfigurator<PassThroughBeforePlugin>>(plugin3);
-            Assert.IsInstanceOf<TestPluginConfiguratorB>(plugin4);
+            Assert.That(plugin1, Is.InstanceOf<GenericPluginConfigurator<TestPlugin1>>());
+            Assert.That(plugin2, Is.InstanceOf<GenericPluginConfigurator<PassThroughAfterPlugin>>());
+            Assert.That(plugin3, Is.InstanceOf<GenericPluginConfigurator<PassThroughBeforePlugin>>());
+            Assert.That(plugin4, Is.InstanceOf<TestPluginConfiguratorB>());
 
             Assert.That(plugin1.Name, Is.EqualTo("Plugin A"));
             Assert.That(plugin4.Name, Is.EqualTo("Plugin B"));
@@ -145,9 +146,9 @@ namespace dotless.Core.Test.Plugins
         public void TestGenericConfiguratorParams1()
         {
             IPluginConfigurator plugin1 = new GenericPluginConfigurator<TestPlugin1>();
-            Assert.That(plugin1.GetParameters(, Is.EqualTo(0)).Count());
+            Assert.That(plugin1.GetParameters().Count(), Is.EqualTo(0));
             plugin1.SetParameterValues(plugin1.GetParameters());
-            Assert.IsInstanceOf<TestPlugin1>(plugin1.CreatePlugin());
+            Assert.That(plugin1.CreatePlugin(), Is.InstanceOf<TestPlugin1>());
         }
 
         [Test]
@@ -155,7 +156,7 @@ namespace dotless.Core.Test.Plugins
         {
             IPluginConfigurator plugin2 = new GenericPluginConfigurator<TestPlugin2>();
             var parameters = plugin2.GetParameters();
-            Assert.That(parameters.Count(, Is.EqualTo(5)));
+            Assert.That(parameters.Count(), Is.EqualTo(5));
             //string one, int two, decimal three, bool four, double five
             TestParam(parameters.ElementAt(0), "one", "String", false);
             TestParam(parameters.ElementAt(1), "two", "Int32", false);
@@ -163,7 +164,7 @@ namespace dotless.Core.Test.Plugins
             TestParam(parameters.ElementAt(3), "four", "Boolean", false);
             TestParam(parameters.ElementAt(4), "five", "Double", false);
             plugin2.SetParameterValues(null);
-            Assert.IsInstanceOf<TestPlugin2>(plugin2.CreatePlugin());
+            Assert.That(plugin2.CreatePlugin(), Is.InstanceOf<TestPlugin2>());
         }
 
         private void TestParam(IPluginParameter param, string name, string typeDescription, bool isMandatory)
@@ -185,7 +186,7 @@ namespace dotless.Core.Test.Plugins
             parameters.ElementAt(3).SetValue("true");
             parameters.ElementAt(4).SetValue("4.567");
             plugin2.SetParameterValues(parameters);
-            Assert.IsInstanceOf<TestPlugin2>(plugin2.CreatePlugin());
+            Assert.That(plugin2.CreatePlugin(), Is.InstanceOf<TestPlugin2>());
 
             var plugin = plugin2.CreatePlugin() as TestPlugin2;
             Assert.That(plugin.One, Is.EqualTo("string"));
@@ -271,15 +272,15 @@ namespace dotless.Core.Test.Plugins
             AssertLess(input, expected, GetParser());
 
             // TODO: Investigate these numbers
-            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Rule, Is.EqualTo(16)).ToString()]);
-            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Rule, Is.EqualTo(20)).ToString()]);
+            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Rule).ToString()], Is.EqualTo(16));
+            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Rule).ToString()], Is.EqualTo(20));
 
             // Some rules are preference parsed into quoted text rather than expressions and values
-            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Color, Is.EqualTo(1)).ToString()]);
-            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Color, Is.EqualTo(4)).ToString()]);
+            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Color).ToString()], Is.EqualTo(1));
+            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Color).ToString()], Is.EqualTo(4));
 
-            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Number, Is.EqualTo(11)).ToString()]);
-            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Number, Is.EqualTo(9)).ToString()]);
+            Assert.That(PassThroughBeforePlugin.Nodes[typeof(Number).ToString()], Is.EqualTo(11));
+            Assert.That(PassThroughAfterPlugin.Nodes[typeof(Number).ToString()], Is.EqualTo(9));
         }
     }
 }

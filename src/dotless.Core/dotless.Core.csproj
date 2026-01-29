@@ -5,13 +5,32 @@
     <Description>Dynamic CSS for .net</Description>
     <Company>dotless project</Company>
     <Product>dotless</Product>
-    <Copyright>Copyright © dotless 2010-2018</Copyright>
-    <Version>0.0.0.1</Version>
+    <Copyright>Copyright © dotless 2010-2026</Copyright>
+    <Version>1.7.0.0</Version>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\dotless-open-source.snk</AssemblyOriginatorKeyFile>
+    
+    <!-- Security and quality settings -->
+    <Nullable>annotations</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    
+    <!-- Deterministic builds -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>embedded</DebugType>
+    
+    <!-- Suppress specific warnings for legacy code while keeping security-critical ones -->
+    <NoWarn>CS8618;CS8625;CS8600;CS8602;CS8603;CS8604;CS0618;CS0114</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.DotNet.Analyzers.Compatibility" Version="0.2.12-alpha" PrivateAssets="All"/>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.10"/>
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.10"/>
@@ -35,6 +54,10 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.10"/>
     <PackageReference Include="System.Drawing.Common" Version="4.7.3"/>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.10"/>
   </ItemGroup>
 
 </Project>

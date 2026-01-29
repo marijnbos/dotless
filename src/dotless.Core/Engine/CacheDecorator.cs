@@ -68,10 +68,11 @@ namespace dotless.Core
             set => Underlying.CurrentDirectory = value;
         }
 
-        private string ComputeContentHash(string source)
+        private static string ComputeContentHash(string source)
         {
-            var sha1 = SHA1.Create();
-            var computeHash = sha1.ComputeHash(Encoding.Default.GetBytes(source));
+            // Use SHA256 instead of SHA1 for cryptographic security
+            using var sha256 = SHA256.Create();
+            var computeHash = sha256.ComputeHash(Encoding.UTF8.GetBytes(source));
             return Convert.ToBase64String(computeHash);
         }
     }
